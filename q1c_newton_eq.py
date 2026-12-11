@@ -105,15 +105,21 @@ def KKT(P, A, q):
 
 
 if __name__ == "__main__":
-    # Starting point
+    # ========================================================================
+    # Computation
+    # ========================================================================
+    # Equality constraint and minimum-norm starting point
     A = np.array([[1.5, 1]])
     b = np.array([0.5])
     x0 = get_starting(A, b)
 
-    # Solve using Newton's method
+    # Solve using the equality-constrained Newton's method
     x_star, it, xs = newton_eq(x0, A, b, f_0, grad_f_0, hess_f_0, eps=1e-6,
-                            return_iterates=True)
+                               return_iterates=True)
 
+    # ========================================================================
+    # Results
+    # ========================================================================
     print(f"Initial point:      {x0}")
     print(f"Converged in:       {it} iterations")
     print(f"Optimal solution:   {x_star}")
@@ -121,7 +127,9 @@ if __name__ == "__main__":
     for k, xk in enumerate(xs):
         print(f"  x_{k} = {xk},  f_0(x_{k}) = {f_0(xk):.6f}")
 
-    # Plot the iterate sequence over level sets of f_0, with the constraint Ax = b
+    # ========================================================================
+    # Figure 2: Newton iterates on Ax = b over level sets of f_0 (images/Q1c.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
 
     x1 = np.linspace(-1.0, 1.5, 400)

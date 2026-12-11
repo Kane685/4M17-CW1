@@ -84,25 +84,20 @@ def report(X, y, c, w, b, xi, lam, hist):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     from q2e_hard_margin_svm import load_training_data
     X, y = load_training_data()
 
     # Data with one outlier: a y = +1 point inside the y = -1 cluster
     x_out = np.array([-1.5, -1.0])
     X_o, y_o = np.vstack([X, x_out]), np.r_[y, 1.0]
+    data = {"original data": (X, y), "with an outlier": (X_o, y_o)}
 
     cs = [0.05, 1.0, 100.0]
-    results = {}
-    for name, (Xd, yd) in [("original data", (X, y)), ("with an outlier", (X_o, y_o))]:
-        print(f"===== {name} =====")
-        for c in cs:
-            w, b, xi, lam, hist = train_soft_svm(Xd, yd, c)
-            report(Xd, yd, c, w, b, xi, lam, hist)
-            results[name, c] = (w, b, lam)
-
-    # Check: for separable data and large c the solution is the hard-margin SVM
-    w, b, _ = results["original data", 100.0]
-    print(f"c = 100 on the original data vs hard margin (q2e_hard_margin_svm.py): w = {w}, b = {b:.6f}")
+    results = {(name, c): train_soft_svm(Xd, yd, c)
+               for name, (Xd, yd) in data.items() for c in cs}
 
     # Independent check with SciPy's SLSQP for one case
     from scipy.optimize import minimize
@@ -113,36 +108,19 @@ if __name__ == "__main__":
             {"type": "ineq", "fun": lambda z: z[3:]}]
     res = minimize(obj, np.r_[0, 0, 0, 2 * np.ones(m)], constraints=cons, method="SLSQP",
                    options={"ftol": 1e-14, "maxiter": 1000})
-    w, b, _ = results["with an outlier", c]
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    for name, (Xd, yd) in data.items():
+        print(f"===== {name} =====")
+        for c in cs:
+            report(Xd, yd, c, *results[name, c])
+
+    # For separable data and large c the solution is the hard-margin SVM
+    w, b = results["original data", 100.0][:2]
+    print(f"c = 100 on the original data vs hard margin (q2e_hard_margin_svm.py): w = {w}, b = {b:.6f}")
+
+    w, b = results["with an outlier", 1.0][:2]
     print(f"SLSQP check (outlier, c = 1): |w - w_SLSQP| = {np.abs(w - res.x[:2]).max():.1e},"
           f"  |b - b_SLSQP| = {abs(b - res.x[2]):.1e}")
-
-    # ---------------- Figure ----------------
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 10})
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
-    colours = ["C2", "C1", "C4"]
-    for ax, (name, (Xd, yd)) in zip(axes, [("original data", (X, y)),
-                                           ("with an outlier", (X_o, y_o))]):
-        lo, hi = Xd.min(0) - 1.0, Xd.max(0) + 1.0
-        x1 = np.linspace(lo[0], hi[0], 200)
-        ax.scatter(*Xd[yd == 1].T, marker="o", color="C0", label=r"$y = +1$", zorder=3)
-        ax.scatter(*Xd[yd == -1].T, marker="s", color="C3", label=r"$y = -1$", zorder=3)
-        if name == "with an outlier":
-            ax.scatter(*x_out, s=160, facecolors="none", edgecolors="k", lw=1.2,
-                       label="outlier", zorder=4)
-        for c, col in zip(cs, colours):
-            w, b, _ = results[name, c]
-            ax.plot(x1, (-b - w[0] * x1) / w[1], color=col, lw=1.4, label=rf"$c = {c:g}$")
-            for s in (1, -1):
-                ax.plot(x1, (s - b - w[0] * x1) / w[1], color=col, lw=0.7, ls="--")
-        ax.set_xlim(lo[0], hi[0])
-        ax.set_ylim(lo[1], hi[1])
-        ax.set_xlabel(r"$x_1$")
-        ax.set_aspect("equal")
-        ax.set_title(name, fontsize=10)
-    axes[0].set_ylabel(r"$x_2$")
-    axes[1].legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8, framealpha=1)
-    fig.tight_layout()
-    fig.savefig("images/Q2f.png", dpi=300, bbox_inches="tight")
-    plt.show()

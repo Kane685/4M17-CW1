@@ -47,10 +47,11 @@ def load_training_data(path="part_e_training_data.csv"):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     X, y = load_training_data()
     m = len(y)
-    print(f"{m} training points: {np.sum(y == 1)} with y = +1, {np.sum(y == -1)} with y = -1")
-
     fs, grad_fs, hess_fs = make_constraints(X, y)
 
     # ---------------- Phase I ----------------
@@ -64,9 +65,6 @@ if __name__ == "__main__":
     grad_fs1 = grad_fs + [lambda z: z.copy()]
     hess_fs1 = hess_fs + [lambda z: np.eye(3)]
     z0, s, hist1 = phase1(np.zeros(3), A, b_eq, fs1, grad_fs1, hess_fs1, return_history=True)
-    print("Phase I")
-    print(f"  z = {z0},  s* = {s:.4f},  {len(hist1['t'])} outer iterations,"
-          f" {hist1['newton'].sum()} Newton steps")
     if s >= 0:
         raise SystemExit("s* >= 0: no strictly feasible point found (data not separable?)")
 
@@ -75,18 +73,10 @@ if __name__ == "__main__":
                        return_history=True)
     w, b = z[:2], z[2]
     t_final = hist2["t"][-1]
-    print("Phase II")
-    print(f"  w = {w},  b = {b:.6f}")
-    print(f"  {len(hist2['t'])} outer iterations, {hist2['newton'].sum()} Newton steps,"
-          f"  final m/t = {m / t_final:.1e}")
-    print(f"  margin 1/||w|| = {1 / np.linalg.norm(w):.6f}"
-          f"  (width between the two margin lines 2/||w|| = {2 / np.linalg.norm(w):.6f})")
 
-    # ---------------- Classification ----------------
+    # ---------------- Classification of the test points ----------------
     X_test = np.array([[-2.0, 0.5], [3.0, 0.0]])
-    for xt in X_test:
-        score = w @ xt + b
-        print(f"  x = {xt}:  w^T x + b = {score:+.4f}  ->  y = {int(np.sign(score)):+d}")
+    scores = X_test @ w + b
 
     # ---------------- Support vectors and checks ----------------
     # Dual estimates lambda_i = -1/(t f_i).  Support vectors have f_i = 0 and
@@ -95,6 +85,28 @@ if __name__ == "__main__":
     f_val = np.array([fi(z) for fi in fs])
     lam = -1.0 / (t_final * f_val)
     sv = lam > 1e-3 * lam.max()
+
+    # Independent check with SciPy's SLSQP
+    from scipy.optimize import minimize
+    res = minimize(f0, np.zeros(3), jac=grad_f0, method="SLSQP",
+                   constraints=[{"type": "ineq", "fun": lambda z: y * (X @ z[:2] + z[2]) - 1}],
+                   options={"ftol": 1e-14, "maxiter": 500})
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print(f"{m} training points: {np.sum(y == 1)} with y = +1, {np.sum(y == -1)} with y = -1")
+    print("Phase I")
+    print(f"  z = {z0},  s* = {s:.4f},  {len(hist1['t'])} outer iterations,"
+          f" {hist1['newton'].sum()} Newton steps")
+    print("Phase II")
+    print(f"  w = {w},  b = {b:.6f}")
+    print(f"  {len(hist2['t'])} outer iterations, {hist2['newton'].sum()} Newton steps,"
+          f"  final m/t = {m / t_final:.1e}")
+    print(f"  margin 1/||w|| = {1 / np.linalg.norm(w):.6f}"
+          f"  (width between the two margin lines 2/||w|| = {2 / np.linalg.norm(w):.6f})")
+    for xt, score in zip(X_test, scores):
+        print(f"  x = {xt}:  w^T x + b = {score:+.4f}  ->  y = {int(np.sign(score)):+d}")
     print("Support vectors (y_i (w^T x_i + b) = 1):")
     for i in np.nonzero(sv)[0]:
         print(f"  i = {i:2d}: x = {X[i]}, y = {y[i]:+.0f},"
@@ -105,15 +117,11 @@ if __name__ == "__main__":
           f"  sum lambda_i y_i = {lam @ y:.1e}")
     print(f"  dual objective sum(lambda) - 1/2||w||^2 = {lam.sum() - f0(z):.6f},"
           f"  primal 1/2||w||^2 = {f0(z):.6f}")
-
-    # Independent check with SciPy's SLSQP
-    from scipy.optimize import minimize
-    res = minimize(f0, np.zeros(3), jac=grad_f0, method="SLSQP",
-                   constraints=[{"type": "ineq", "fun": lambda z: y * (X @ z[:2] + z[2]) - 1}],
-                   options={"ftol": 1e-14, "maxiter": 500})
     print(f"  SLSQP: w = {res.x[:2]}, b = {res.x[2]:.6f},  |z - z_SLSQP| = {np.abs(z - res.x).max():.1e}")
 
-    # ---------------- Figure ----------------
+    # ========================================================================
+    # Figure 7: data, hyperplane, margins and support vectors (images/Q2e.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 10})
     fig, ax = plt.subplots(figsize=(5.6, 4.4))

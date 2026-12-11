@@ -83,29 +83,47 @@ def choose_c(res):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     train, val, test = load_split()
     X_all = np.vstack([train[0], val[0], test[0]])
     y_all = np.r_[train[1], val[1], test[1]]
-    print(f"{len(y_all)} samples, benign (+1) / malignant (-1) = "
-          f"{np.sum(y_all == 1)} / {np.sum(y_all == -1)};"
-          f" train / validation / test = {len(train[1])} / {len(val[1])} / {len(test[1])}")
-    print(f"phase I on the hard-margin constraints: s* = {phase1_hard_margin(X_all, y_all):.6f}"
-          f" (all data), {phase1_hard_margin(*train):.6f} (training set)")
 
+    # Phase I on the hard-margin constraints: s* = 1 means not linearly separable
+    s_all, s_train = phase1_hard_margin(X_all, y_all), phase1_hard_margin(*train)
+
+    # Train for every c (or read the cached results), then choose c on the validation set
     if "--rerun" in sys.argv:
         res = sweep(train, val, test)
         np.savez(CACHE, **res)
     else:
         res = dict(np.load(CACHE))
-
     best = choose_c(res)
     c_star = res["c"][best]
     n_te = len(test[1])
+
+    # Independent check: scikit-learn's linear SVC solves the same problem with C = c
+    from sklearn.svm import SVC
+    dw = max(np.abs(w - SVC(kernel="linear", C=c, tol=1e-10, max_iter=10**8)
+                    .fit(*train).coef_[0]).max() for c, w in zip(res["c"], res["w"]))
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print(f"{len(y_all)} samples, benign (+1) / malignant (-1) = "
+          f"{np.sum(y_all == 1)} / {np.sum(y_all == -1)};"
+          f" train / validation / test = {len(train[1])} / {len(val[1])} / {len(test[1])}")
+    print(f"phase I on the hard-margin constraints: s* = {s_all:.6f}"
+          f" (all data), {s_train:.6f} (training set)")
     print(f"Chosen c = {c_star:g} (validation accuracy {res['acc_val'][best]:.4f}),"
           f" test accuracy {res['acc_test'][best]:.4f},"
           f" {round((1 - res['acc_test'][best]) * n_te)} of {n_te} test points misclassified")
+    print(f"max |w - w_sklearn| over all c = {dw:.1e}")
 
-    # ---------------- Figure ----------------
+    # ========================================================================
+    # Figure 8: effect of c (images/Q2g_sweep.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 10})
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.5, 3.8))

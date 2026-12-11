@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 from q1b_newton import f_0
 from q1d_feasible_set import line
-from q1f_feasible_set import fs
+from q1f_constraints import fs
 
 
 def on_line(f, x1):
@@ -47,31 +47,40 @@ def feasible_intervals(lo=-5.0, hi=5.0, n=20001):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     intervals = feasible_intervals()
-    print(f"{len(intervals)} feasible segment(s) on Ax = b:")
-    for a, c in intervals:
-        p_lo, p_hi = np.array([a, line(a)]), np.array([c, line(c)])
-        print(f"  x1 in [{a:.4f}, {c:.4f}]:  from {p_lo} to {p_hi}")
-        for k, fi in enumerate(fs, 1):
-            print(f"    f_{k}: {fi(p_lo):+.4f} at left end, {fi(p_hi):+.4f} at right end")
 
     # f_3 on the line has second derivative 2/3 - 16 sin(4 x1): it is
     # non-convex where this is negative, i.e. where sin(4 x1) > 1/24
     a, c = intervals[0]
     t = np.linspace(a, c, 20001)
     ncvx_seg = t[2 / 3 - 16 * np.sin(4 * t) < 0]
-    if ncvx_seg.size:
-        print(f"  f_3 restricted to the line is non-convex for x1 in "
-              f"[{ncvx_seg.min():.4f}, {ncvx_seg.max():.4f}] of the segment")
 
     # Minimiser of f_0 on the line (part (c)) and the resulting optimum
     x1_c = brentq(lambda s: np.gradient([f_0(np.array([s + d, line(s + d)]))
                                          for d in (-1e-6, 0, 1e-6)], 1e-6)[1], -2, 2)
     x1_opt = min(max(x1_c, a), c)
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print(f"{len(intervals)} feasible segment(s) on Ax = b:")
+    for x_lo, x_hi in intervals:
+        p_lo, p_hi = np.array([x_lo, line(x_lo)]), np.array([x_hi, line(x_hi)])
+        print(f"  x1 in [{x_lo:.4f}, {x_hi:.4f}]:  from {p_lo} to {p_hi}")
+        for k, fi in enumerate(fs, 1):
+            print(f"    f_{k}: {fi(p_lo):+.4f} at left end, {fi(p_hi):+.4f} at right end")
+    if ncvx_seg.size:
+        print(f"  f_3 restricted to the line is non-convex for x1 in "
+              f"[{ncvx_seg.min():.4f}, {ncvx_seg.max():.4f}] of the segment")
     print(f"  minimiser of f_0 on the line: x1 = {x1_c:.4f}"
           f"  ->  optimum at x1 = {x1_opt:.4f}, x = {[x1_opt, line(x1_opt)]}")
 
-    # ---------------- Figure ----------------
+    # ========================================================================
+    # Figure 6: feasible set and constraints along Ax = b (images/Q1g.png)
+    # ========================================================================
     plt.rcParams.update({"font.size": 10})
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.9),
                                  gridspec_kw={"width_ratios": [1.15, 1]})

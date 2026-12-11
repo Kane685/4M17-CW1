@@ -5,7 +5,13 @@ This folder contains the code for both questions of the coursework:
 - **Question 1**: Newton's method, equality-constrained Newton's method and the log-barrier method with phase I.
 - **Question 2**: hard-margin and soft-margin support vector machines (SVMs) trained with the barrier method from Question 1.
 
-Every script is self-contained. It prints the numbers quoted in the report and saves its figures to `images/`.
+Every script is self-contained. It prints the numbers quoted in the report and saves the figures used in the report to `images/`.
+
+The `__main__` block of each script is split into up to three parts, marked by `# ====` comment banners:
+
+- **Computation** solves the problem and runs the checks, without printing anything.
+- **Results** prints the numbers quoted in the report.
+- **Figure** draws the figure used in the report. Each Figure banner gives the figure number in the report and the image file.
 
 ## Requirements
 
@@ -30,7 +36,6 @@ python q1b_newton.py            # Q1(b): Newton's method
 python q1c_newton_eq.py         # Q1(c): equality-constrained Newton's method
 python q1d_feasible_set.py      # Q1(d): feasible set
 python q1e_barrier.py           # Q1(e): barrier method with phase I
-python q1f_feasible_set.py      # Q1(f): non-convex feasible set
 python q1f_barrier.py           # Q1(f): barrier method without Ax = b
 python q1g_feasible_set.py      # Q1(g): feasible set with Ax = b restored
 python q2e_hard_margin_svm.py   # Q2(e): hard-margin SVM
@@ -45,20 +50,20 @@ All scripts finish within seconds, except `q2g_c_sweep.py --rerun` (about 5 minu
 
 ## Overview by question
 
-| Question | Files | Figures |
+| Question | Files | Figures (report figure number) |
 |---|---|---|
 | Q1(a) | `q1ac_checks.py` | none |
-| Q1(b) | `q1b_newton.py` | `Q1b.png` |
-| Q1(c) | `q1c_newton_eq.py`, `q1ac_checks.py` | `Q1c.png` |
-| Q1(d) | `q1d_feasible_set.py` | `Q1d.png` |
-| Q1(e) | `q1e_barrier.py` | `Q1e_path.png` |
-| Q1(f) | `q1f_feasible_set.py`, `q1f_barrier.py` | `Q1f.png`, `Q1f_path.png` |
-| Q1(g) | `q1g_feasible_set.py` | `Q1g.png` |
+| Q1(b) | `q1b_newton.py` | `Q1b.png` (Fig. 1) |
+| Q1(c) | `q1c_newton_eq.py`, `q1ac_checks.py` | `Q1c.png` (Fig. 2) |
+| Q1(d) | `q1d_feasible_set.py` | `Q1d.png` (Fig. 3) |
+| Q1(e) | `q1e_barrier.py` | `Q1e_path.png` (Fig. 4) |
+| Q1(f) | `q1f_constraints.py`, `q1f_barrier.py` | `Q1f_path.png` (Fig. 5) |
+| Q1(g) | `q1g_feasible_set.py` | `Q1g.png` (Fig. 6) |
 | Q1(h), (i) | none (theory) | none |
 | Q2(a)–(d) | none (theory) | none |
-| Q2(e) | `q2e_hard_margin_svm.py` | `Q2e.png` |
-| Q2(f) | `q2f_soft_margin_svm.py` | `Q2f.png` |
-| Q2(g) | `q2f_soft_margin_svm.py`, `q2g_c_sweep.py`, `q2g_hyperplanes.py` | `Q2g_sweep.png`, `Q2g_hyperplanes.png` |
+| Q2(e) | `q2e_hard_margin_svm.py` | `Q2e.png` (Fig. 7) |
+| Q2(f) | `q2f_soft_margin_svm.py` | none |
+| Q2(g) | `q2f_soft_margin_svm.py`, `q2g_c_sweep.py`, `q2g_hyperplanes.py` | `Q2g_sweep.png` (Fig. 8), `Q2g_hyperplanes.png` (Fig. 9) |
 | Q2(h) | none (theory; the numerical check uses the output of `q2e_hard_margin_svm.py`) | none |
 
 All figures are saved in `images/`.
@@ -105,7 +110,7 @@ Running it solves the problem of Q1(d) and (e): phase I, then the barrier method
   - $w = 0$, $b = 0$, $\xi_i = 2$ is strictly feasible, so no phase I is needed.
   - Because the objective grows with $c$, the defaults are $\epsilon = 10^{-6}\max(1, c)$ and $t^{(0)} = 1/\max(1, c)$. With an absolute tolerance, large $c$ makes the barrier Hessian badly conditioned. Both defaults can be overridden through `**kw`.
 
-Running it is an illustration only. It trains the soft-margin SVM on the Q2(e) data, with and without an added outlier, for $c = 0.05, 1, 100$, checks one case against SciPy's SLSQP, and saves `images/Q2f.png`.
+Running it is a check of the solver only and produces no figure. It trains the soft-margin SVM on the Q2(e) data, with and without an added outlier, for $c = 0.05, 1, 100$, confirms that large $c$ recovers the hard-margin solution on the separable data, and checks one case against SciPy's SLSQP.
 
 ## Question-specific scripts
 
@@ -120,16 +125,16 @@ Defines the constraint data of Q1(d), which `q1e_barrier.py` and the other `q1*_
 
 When run, it computes the feasible segment on the line $Ax = b$ analytically. It runs from $(-0.857, 1.786)$, where $f_2$ is active, to $(-0.221, 0.832)$, where $f_3$ is active. The script plots this segment, the constraint boundaries and the level sets of $f_0$, and saves `images/Q1d.png`.
 
-### `q1f_feasible_set.py`, `q1f_barrier.py`: non-convex constraint, no equality constraint (Q1(f))
+### `q1f_constraints.py`, `q1f_barrier.py`: non-convex constraint, no equality constraint (Q1(f))
 
 In Q1(f) $f_3$ is replaced by $\sin(4x_1) + \tfrac13 x_1^2 + \tfrac56 x_1 - x_2 + 1$ and $Ax = b$ is removed.
 
-- `q1f_feasible_set.py` defines the new `f_3`, its gradient and Hessian, and the lists `fs`, `grad_fs`, `hess_fs`, reusing `f_1` and `f_2` from `q1d_feasible_set.py`. When run, it plots the resulting non-convex feasible set, which has two lobes, and saves `images/Q1f.png`.
-- `q1f_barrier.py` runs phase I and the barrier method with `A = np.zeros((0, 2))`. It checks the result against SLSQP started from a grid of points, which finds both local minima, and saves `images/Q1f_path.png`.
+- `q1f_constraints.py` is a module only, with no `__main__`. It defines the new `f_3`, its gradient and Hessian, and the lists `fs`, `grad_fs`, `hess_fs`, reusing `f_1` and `f_2` from `q1d_feasible_set.py`.
+- `q1f_barrier.py` runs phase I and the barrier method with `A = np.zeros((0, 2))`. It checks the result against SLSQP started from a grid of points, which finds both local minima. It also records every Newton iterate, to show that they all lie where $f_3$ is locally convex, and restarts phase II inside the left-hand lobe to show that this gives the inferior local minimum. It saves `images/Q1f_path.png`, which shows the feasible set and both central paths.
 
 ### `q1g_feasible_set.py`: feasible set of Q1(g)
 
-Adds $Ax = b$ back to the problem of Q1(f), importing the line from `q1d_feasible_set.py` and the constraints from `q1f_feasible_set.py`. It finds the feasible segment on the line by bisection (`brentq`), which gives $x_1 \in [-0.857, -0.0801]$. It also prints the optimum and the interval on which $f_3$ is non-convex along the line, and saves `images/Q1g.png`. That figure has two panels: the feasible set in the plane, and the constraints restricted to the line.
+Adds $Ax = b$ back to the problem of Q1(f), importing the line from `q1d_feasible_set.py` and the constraints from `q1f_constraints.py`. It finds the feasible segment on the line by bisection (`brentq`), which gives $x_1 \in [-0.857, -0.0801]$. It also prints the optimum and the interval on which $f_3$ is non-convex along the line, and saves `images/Q1g.png`. That figure has two panels: the feasible set in the plane, and the constraints restricted to the line.
 
 ### `q2e_hard_margin_svm.py`: hard-margin SVM (Q2(e))
 
@@ -151,7 +156,7 @@ Trains the hard-margin SVM on `part_e_training_data.csv`, which has 20 points in
 - `sweep(...)`: trains `train_soft_svm` for 13 values of $c$ from $10^{-3}$ to $10^{3}$. For each value it records the margin, support vectors, margin violations, training misclassifications and train, validation and test accuracy.
 - `choose_c(res)`: selects $c$ by validation accuracy, taking the smallest $c$ among ties.
 
-The results are cached in `q2g_c_sweep_results.npz`. Running the script without arguments reads the cache and redraws `images/Q2g_sweep.png`. Running `python q2g_c_sweep.py --rerun` retrains everything, which takes about 5 minutes.
+When run, it also checks every solution against scikit-learn's `SVC` (linear kernel, $C = c$). The results are cached in `q2g_c_sweep_results.npz`. Running the script without arguments reads the cache and redraws `images/Q2g_sweep.png`. Running `python q2g_c_sweep.py --rerun` retrains everything, which takes about 5 minutes.
 
 ### `q2g_hyperplanes.py`: soft-margin hyperplanes (Q2(g))
 
@@ -173,9 +178,9 @@ q1ac_checks.py          <- q1b_newton.py, q1c_newton_eq.py
 q1c_newton_eq.py        <- q1b_newton.py   (line_search, f_0 and its derivatives)
 q1d_feasible_set.py     <- q1b_newton.py   (f_0, for the contour plot)
 q1e_barrier.py          <- q1c_newton_eq.py   (__main__ also uses q1b_newton.py, q1d_feasible_set.py)
-q1f_feasible_set.py     <- q1b_newton.py, q1d_feasible_set.py
-q1f_barrier.py          <- q1b_newton.py, q1c_newton_eq.py, q1e_barrier.py, q1f_feasible_set.py
-q1g_feasible_set.py     <- q1b_newton.py, q1d_feasible_set.py, q1f_feasible_set.py
+q1f_constraints.py      <- q1d_feasible_set.py
+q1f_barrier.py          <- q1b_newton.py, q1c_newton_eq.py, q1e_barrier.py, q1f_constraints.py
+q1g_feasible_set.py     <- q1b_newton.py, q1d_feasible_set.py, q1f_constraints.py
 q2e_hard_margin_svm.py  <- q1e_barrier.py
 q2f_soft_margin_svm.py  <- q1e_barrier.py   (__main__ also uses q2e_hard_margin_svm.py)
 q2g_c_sweep.py          <- q1e_barrier.py, q2e_hard_margin_svm.py, q2f_soft_margin_svm.py

@@ -12,11 +12,23 @@ import numpy as np
 from q1c_newton_eq import get_starting
 from q1e_barrier import barrier, phase1
 from q1b_newton import f_0 as f0, grad_f_0 as grad_f0, hess_f_0 as hess_f0
-from q1f_feasible_set import fs, grad_fs, hess_fs
+from q1f_constraints import fs, grad_fs, hess_fs, hess_f_3
 
 
 if __name__ == "__main__":
-    # Constraints f_1, f_2 and the non-convex f_3 of Q1(f) are imported from q1f_feasible_set
+    # ========================================================================
+    # Computation
+    # ========================================================================
+    # Constraints f_1, f_2 and the non-convex f_3 of Q1(f) are imported from q1f_constraints.
+    # Every Newton iterate is recorded through the Hessian of f_3, which the solver
+    # evaluates once per Newton step, to check where the iterates went.
+    visited = []
+
+    def hess_f_3_logged(x):
+        visited.append(x[0])
+        return hess_f_3(x)
+
+    hess_fs = hess_fs[:2] + [hess_f_3_logged]
     m = len(fs)
     A = np.zeros((0, 2))               # no equality constraint
     b = np.zeros(0)
@@ -26,31 +38,22 @@ if __name__ == "__main__":
     # is needed.  Phase I is only run if the start is not strictly feasible.
     x_init = get_starting(A, b)
     f_init = np.array([fi(x_init) for fi in fs])
-    print(f"start x = {x_init},  f_i(x) = {f_init}")
-    if np.all(f_init < 0):
-        x0 = x_init
-        print("  strictly feasible: phase I skipped")
-    else:
+    run_phase1 = not np.all(f_init < 0)
+    if run_phase1:
         x0, s, hist1 = phase1(x_init, A, b, fs, grad_fs, hess_fs, return_history=True)
-        print(f"  phase I: x = {x0},  s* = {s:.6f},"
-              f"  {len(hist1['t'])} outer iterations, {hist1['newton'].sum()} Newton steps")
         if s >= 0:
             raise SystemExit("s* >= 0: the problem has no strictly feasible point.")
+    else:
+        x0 = x_init
 
     # ---------------- Barrier method ----------------
     x_star, hist = barrier(x0, A, b, f0, grad_f0, hess_f0, fs, grad_fs, hess_fs,
                            return_history=True)
     t_final = hist["t"][-1]
-    print("Barrier method")
-    print(f"  x* = {x_star},  f_0(x*) = {f0(x_star):.8f}")
-    print(f"  f_i(x*) = {[float(fi(x_star)) for fi in fs]}")
-    print(f"  {len(hist['t'])} outer iterations, {hist['newton'].sum()} Newton steps,"
-          f"  final m/t = {m / t_final:.1e}")
 
-    # ---------------- Checks ----------------
+    # ---------------- Check 1: other local minima ----------------
     # f_3 is not convex, so the barrier method only guarantees a local
-    # solution.  Compare with SLSQP started from a grid of points, and check
-    # stationarity of the Lagrangian with lambda_i = -1 / (t f_i(x*)).
+    # solution.  Compare with SLSQP started from a grid of points.
     from scipy.optimize import minimize
     cons = [{"type": "ineq", "fun": lambda x, fi=fi: -fi(x)} for fi in fs]
     local = []
@@ -63,19 +66,52 @@ if __name__ == "__main__":
                     if not any(np.allclose(res.x, xl, atol=1e-4) for xl in local):
                         local.append(res.x)
     local.sort(key=f0)
+    x_ref = local[0]
+
+    # ---------------- Check 2: KKT conditions ----------------
+    # Stationarity of the Lagrangian with lambda_i = -1 / (t f_i(x*))
+    lam = np.array([-1.0 / (t_final * fi(x_star)) for fi in fs])
+    r = grad_f0(x_star) + sum(l * gi(x_star) for l, gi in zip(lam, grad_fs))
+
+    # ---------------- Check 3: where the iterates went ----------------
+    # f_3 is locally convex wherever sin(4 x1) <= 1/24
+    x1_seen = np.array(visited)
+
+    # ---------------- Check 4: dependence on the starting point ----------------
+    # Start phase II inside the left-hand lobe instead
+    x_left = np.array([-1.9, 0.5])
+    x_l = barrier(x_left, A, b, f0, grad_f0, hess_f0, fs, grad_fs, hess_fs)
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print(f"start x = {x_init},  f_i(x) = {f_init}")
+    if run_phase1:
+        print(f"  phase I: x = {x0},  s* = {s:.6f},"
+              f"  {len(hist1['t'])} outer iterations, {hist1['newton'].sum()} Newton steps")
+    else:
+        print("  strictly feasible: phase I skipped")
+    print("Barrier method")
+    print(f"  x* = {x_star},  f_0(x*) = {f0(x_star):.8f}")
+    print(f"  f_i(x*) = {[float(fi(x_star)) for fi in fs]}")
+    print(f"  {len(hist['t'])} outer iterations, {hist['newton'].sum()} Newton steps,"
+          f"  final m/t = {m / t_final:.1e}")
     print("Checks")
     print("  local minima found by SLSQP from a grid of starts:")
     for xl in local:
         print(f"    x = {xl},  f_0 = {f0(xl):.6f}")
-    x_ref = local[0]
     print(f"  |x* - best SLSQP| = {np.abs(x_star - x_ref).max():.1e},"
           f"  f_0(x*) - f_0(best) = {f0(x_star) - f0(x_ref):.1e}")
-    lam = np.array([-1.0 / (t_final * fi(x_star)) for fi in fs])
-    r = grad_f0(x_star) + sum(l * gi(x_star) for l, gi in zip(lam, grad_fs))
     print(f"  lambda = {lam}")
     print(f"  ||grad L|| = ||grad f_0 + sum lambda_i grad f_i|| = {np.linalg.norm(r):.1e}")
+    print(f"  all Newton iterates (phase I and II): {x1_seen.min():.4f} <= x1 <= {x1_seen.max():.4f},"
+          f"  max sin(4 x1) = {np.sin(4 * x1_seen).max():.4f}  (f_3 locally convex if <= 1/24)")
+    print(f"  phase II from {x_left} (left-hand lobe, f_i = {np.round([fi(x_left) for fi in fs], 3)}):"
+          f"  x = {x_l},  f_0 = {f0(x_l):.6f}")
 
-    # ---------------- Figure ----------------
+    # ========================================================================
+    # Figure 5: feasible set and central paths (images/Q1f_path.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 10})
 

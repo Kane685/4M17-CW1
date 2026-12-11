@@ -144,6 +144,9 @@ def hess_f_0(x):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     # Starting point
     x0 = np.array([-1.5, 1])
 
@@ -151,6 +154,9 @@ if __name__ == "__main__":
     x_star, it, xs = newton(x0, f_0, grad_f_0, hess_f_0, eps=1e-6,
                             return_iterates=True)
 
+    # ========================================================================
+    # Results
+    # ========================================================================
     print(f"Initial point:      {x0}")
     print(f"Converged in:       {it} iterations")
     print(f"Optimal solution:   {x_star}")
@@ -158,7 +164,9 @@ if __name__ == "__main__":
     for k, xk in enumerate(xs):
         print(f"  x_{k} = {xk},  f_0(x_{k}) = {f_0(xk):.6f}")
 
-    # Plot the iterate sequence over level sets of f_0
+    # ========================================================================
+    # Figure 1: Newton iterates over level sets of f_0 (images/Q1b.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
 
     x1 = np.linspace(-2.5, 1.5, 400)

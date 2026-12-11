@@ -25,6 +25,9 @@ def line_original_units(w, b, mean, std, level, x1):
 
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     (X_tr, y_tr), (X_va, y_va), (X_te, y_te), (mean, std) = load_split(return_scaler=True)
     res = dict(np.load(CACHE))
     best = choose_c(res)
@@ -36,6 +39,9 @@ if __name__ == "__main__":
     x1 = np.linspace(lo[0] - pad[0], hi[0] + pad[0], 300)
     P_tr = to_orig(X_tr)
 
+    # ========================================================================
+    # Figure 9: hyperplanes for selected c (images/Q2g_hyperplanes.png)
+    # ========================================================================
     plt.rcParams.update({"font.size": 10})
     n = len(C_SHOW)
     fig, axes = plt.subplots(1, n, figsize=(3.7 * n, 3.9), sharex=True, sharey=True)

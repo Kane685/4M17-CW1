@@ -82,6 +82,9 @@ def phase1(x0, A, b, fs, grad_fs, hess_fs, return_history=False, **kw):
     return z[:n], z[-1]
 
 if __name__ == "__main__":
+    # ========================================================================
+    # Computation
+    # ========================================================================
     # Objective f_0 of Q1 and the constraints f_1, f_2, f_3 of Q1(d), each
     # f_i(x) <= 0; fs[i], grad_fs[i] and hess_fs[i] refer to the same constraint
     from q1b_newton import f_0 as f0, grad_f_0 as grad_f0, hess_f_0 as hess_f0
@@ -92,10 +95,6 @@ if __name__ == "__main__":
     # ---------------- Phase I: find a strictly feasible point ----------------
     x_init = get_starting(A, b)        # satisfies Ax = b, but not f_3(x) <= 0
     x0, s, hist1 = phase1(x_init, A, b, fs, grad_fs, hess_fs, return_history=True)
-    print("Phase I")
-    print(f"  start x = {x_init},  f_i(x) = {np.round([fi(x_init) for fi in fs], 4)}")
-    print(f"  x = {x0},  s* = {s:.6f}")
-    print(f"  {len(hist1['t'])} outer iterations, {hist1['newton'].sum()} Newton steps")
     if s >= 0:
         raise SystemExit("s* >= 0: the problem has no strictly feasible point.")
 
@@ -103,41 +102,52 @@ if __name__ == "__main__":
     x_star, hist2 = barrier(x0, A, b, f0, grad_f0, hess_f0, fs, grad_fs, hess_fs,
                             return_history=True)
     t_final = hist2["t"][-1]
+
+    # ---------------- Check 1: analytic solution ----------------
+    # From part (d): on the line x2 = 0.5 - 1.5 x1 the feasible set is a segment
+    # whose right end lies on f_3 = 0, and f_0 decreases towards it, so x* is
+    # that end point.  Phase I's optimum is where f_2 = f_3 on the line, i.e.
+    # the larger root of 4x1^2 + 49x1 + 24.
+    x1_r = (-7 + np.sqrt(43)) / 2
+    x_an = np.array([x1_r, 0.5 - 1.5 * x1_r])
+    x1_p = (-49 + np.sqrt(2017)) / 8
+    s_an = -7 * x1_p / 4 - 1.5
+
+    # ---------------- Check 2: dual variables ----------------
+    # lambda_i = -1 / (t f_i(x*)) should be positive, satisfy
+    # sum_i lambda_i (-f_i) = m/t and, together with some nu, make the
+    # Lagrangian stationary.
+    lam = np.array([-1.0 / (t_final * fi(x_star)) for fi in fs])
+    r = grad_f0(x_star) + sum(l * gi(x_star) for l, gi in zip(lam, grad_fs))
+    nu = np.linalg.lstsq(A.T, -r, rcond=None)[0]
+    gap = sum(l * -fi(x_star) for l, fi in zip(lam, fs))
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print("Phase I")
+    print(f"  start x = {x_init},  f_i(x) = {np.round([fi(x_init) for fi in fs], 4)}")
+    print(f"  x = {x0},  s* = {s:.6f}")
+    print(f"  {len(hist1['t'])} outer iterations, {hist1['newton'].sum()} Newton steps")
     print("Phase II")
     print(f"  x* = {x_star},  f_0(x*) = {f0(x_star):.8f}")
     print(f"  f_i(x*) = {[float(fi(x_star)) for fi in fs]},  Ax* - b = {A @ x_star - b}")
     print(f"  {len(hist2['t'])} outer iterations, {hist2['newton'].sum()} Newton steps,"
           f"  final m/t = {m / t_final:.1e}")
-
-    # ---------------- Checks ----------------
-    # (1) Analytic answers from part (d): on the line x2 = 0.5 - 1.5 x1 the
-    #     feasible set is a segment whose right end lies on f_3 = 0, and f_0
-    #     decreases towards it, so x* is that end point.  Phase I's optimum is
-    #     where f_2 = f_3 on the line, i.e. the larger root of 4x1^2 + 49x1 + 24.
-    x1_r = (-7 + np.sqrt(43)) / 2
-    x_an = np.array([x1_r, 0.5 - 1.5 * x1_r])
-    x1_p = (-49 + np.sqrt(2017)) / 8
-    s_an = -7 * x1_p / 4 - 1.5
     print("Checks")
     print(f"  phase I:  analytic s* = {s_an:.6f},  barrier - analytic = {s - s_an:.1e}")
     print(f"  phase II: analytic x* = {x_an},  |x* - x_an| = {np.abs(x_star - x_an).max():.1e}")
     print(f"            f_0(x*) - p* = {f0(x_star) - f0(x_an):.1e}  (<= m/t = {m / t_final:.1e})")
-
-    # (2) Dual variables from the central path: lambda_i = -1 / (t f_i(x*)).
-    #     They should be positive, satisfy sum_i lambda_i (-f_i) = m/t, and,
-    #     together with some nu, make the Lagrangian stationary.
-    lam = np.array([-1.0 / (t_final * fi(x_star)) for fi in fs])
-    r = grad_f0(x_star) + sum(l * gi(x_star) for l, gi in zip(lam, grad_fs))
-    nu = np.linalg.lstsq(A.T, -r, rcond=None)[0]
     print(f"  lambda = {lam},  nu = {nu}")
-    print(f"  duality gap sum(lambda_i * -f_i) = {sum(l * -fi(x_star) for l, fi in zip(lam, fs)):.1e}")
+    print(f"  duality gap sum(lambda_i * -f_i) = {gap:.1e}")
     print(f"  ||grad L|| = ||grad f_0 + sum lambda_i grad f_i + A^T nu|| = {np.linalg.norm(r + A.T @ nu):.1e}")
 
-    # ---------------- Figures ----------------
+    # ========================================================================
+    # Figure 4: central paths of phase I and phase II (images/Q1e_path.png)
+    # ========================================================================
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 10})
 
-    # Central paths of phase I and phase II on the feasible set
     x1 = np.linspace(-1.3, 0.6, 500)
     x2 = np.linspace(-0.1, 2.1, 500)
     X1, X2 = np.meshgrid(x1, x2)
@@ -164,6 +174,5 @@ if __name__ == "__main__":
     ax.set_aspect("equal")
     ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8, framealpha=1)
     fig.savefig("images/Q1e_path.png", dpi=300, bbox_inches="tight")
-
     plt.show()
 

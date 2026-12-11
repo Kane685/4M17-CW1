@@ -74,15 +74,25 @@ def check_equality_solution(A, b):
 
 
 if __name__ == "__main__":
-    print("Q1(a): finite-difference check (100 random points in [-3, 3]^2, h = 1e-5)")
+    # ========================================================================
+    # Computation
+    # ========================================================================
+    # Q1(a): analytic gradient and Hessian against central finite differences
     err_g, err_H = check_derivatives()
+
+    # Q1(c): checks on the equality-constrained solution
+    A = np.array([[1.5, 1.0]])
+    b = np.array([0.5])
+    r = check_equality_solution(A, b)
+
+    # ========================================================================
+    # Results
+    # ========================================================================
+    print("Q1(a): finite-difference check (100 random points in [-3, 3]^2, h = 1e-5)")
     print(f"  max |grad error| = {err_g:.2e}")
     print(f"  max |Hess error| = {err_H:.2e}")
 
     print("\nQ1(c): checks on the equality-constrained solution")
-    A = np.array([[1.5, 1.0]])
-    b = np.array([0.5])
-    r = check_equality_solution(A, b)
     print(f"  x*                      = {r['x_star']},  f_0(x*) = {r['f_star']:.10f}")
     print(f"  ||Ax* - b||             = {r['feasibility']:.2e}")
     print(f"  nu*                     = {r['nu_star'][0]:.4f}")
