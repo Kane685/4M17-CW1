@@ -3,19 +3,20 @@ Q2(g): soft-margin SVM on two features of the Wisconsin breast cancer data set
 (mean concave points and mean texture) for a range of c, with a
 train / validation / test split used to choose c.
 
-The results are cached in q2g_results.npz; run with --rerun to retrain.
+The results are cached in q2g_c_sweep_results.npz; run with --rerun to retrain.
 """
 import sys
 import time
 import numpy as np
 from sklearn.datasets import load_breast_cancer
-from soft_svm import train_soft_svm
-from barrier import phase1
+from q2f_soft_margin_svm import train_soft_svm
+from q1e_barrier import phase1
+from q2e_hard_margin_svm import make_constraints
 
 FEATURES = ["mean concave points", "mean texture"]
 CS = np.logspace(-3, 3, 13)              # c = 0.001, 0.003, ..., 1000
 SEED = 0
-CACHE = "q2g_results.npz"
+CACHE = "q2g_c_sweep_results.npz"
 
 
 def load_split(return_scaler=False):
@@ -45,11 +46,8 @@ def phase1_hard_margin(X, y):
     the problem is unbounded below.
     """
     d = X.shape[1]
-    fs = [lambda z, xi=xi, yi=yi: 1.0 - yi * (xi @ z[:d] + z[d]) for xi, yi in zip(X, y)]
-    gs = [lambda z, xi=xi, yi=yi: -yi * np.r_[xi, 1.0] for xi, yi in zip(X, y)]
-    Z = np.zeros((d + 1, d + 1))
-    hs = [lambda z: Z] * len(y)
-    return phase1(np.zeros(d + 1), np.zeros((0, d + 1)), np.zeros(0), fs, gs, hs)[1]
+    fs, grad_fs, hess_fs = make_constraints(X, y)
+    return phase1(np.zeros(d + 1), np.zeros((0, d + 1)), np.zeros(0), fs, grad_fs, hess_fs)[1]
 
 
 def sweep(train, val, test):

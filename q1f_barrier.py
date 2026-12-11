@@ -9,45 +9,14 @@ with the non-convex constraint f_3(x) = sin(4 x1) + x1^2/3 + 5 x1/6 - x2 + 1.
 so the KKT system in newton_eq reduces to the plain Newton step H dx = -g.
 """
 import numpy as np
-from newton_eq import get_starting
-from barrier import barrier, phase1
-
-
-def f0(x):
-    """f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2."""
-    return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
-
-
-def grad_f0(x):
-    """Gradient of f_0 (report eq. 2)."""
-    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-    s = a + b
-    return np.array([0.5 * a / s + x[0],
-                     b / s + x[1]])
-
-
-def hess_f0(x):
-    """Hessian of f_0 (report eq. 3)."""
-    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-    s = a + b
-    c = a * b / s**2
-    return np.array([[1.0 + 0.25 * c, -0.5 * c],
-                     [-0.5 * c,       1.0 + c]])
+from q1c_newton_eq import get_starting
+from q1e_barrier import barrier, phase1
+from q1b_newton import f_0 as f0, grad_f_0 as grad_f0, hess_f_0 as hess_f0
+from q1f_feasible_set import fs, grad_fs, hess_fs
 
 
 if __name__ == "__main__":
-    # Inequality constraints f_i(x) <= 0
-    fs = [lambda x: x[0] + x[1] - 1.5,                                        # f_1
-          lambda x: -0.25 * x[0] + x[1] - 2.0,                                # f_2
-          lambda x: np.sin(4 * x[0]) + x[0]**2 / 3 + 5 * x[0] / 6 - x[1] + 1.0]  # f_3
-    grad_fs = [lambda x: np.array([1.0, 1.0]),
-               lambda x: np.array([-0.25, 1.0]),
-               lambda x: np.array([4 * np.cos(4 * x[0]) + 2 * x[0] / 3 + 5 / 6, -1.0])]
-    hess_fs = [lambda x: np.zeros((2, 2)),
-               lambda x: np.zeros((2, 2)),
-               lambda x: np.array([[-16 * np.sin(4 * x[0]) + 2 / 3, 0.0],   # f_3 is not convex
-                                   [0.0,                            0.0]])]
-
+    # Constraints f_1, f_2 and the non-convex f_3 of Q1(f) are imported from q1f_feasible_set
     m = len(fs)
     A = np.zeros((0, 2))               # no equality constraint
     b = np.zeros(0)

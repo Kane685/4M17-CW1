@@ -15,36 +15,9 @@ to the line Ax = b, as functions of x1.
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
-
-A = np.array([[1.5, 1.0]])
-b = np.array([0.5])
-
-
-def f_0(x):
-    """
-    Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
-    """
-    return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
-
-
-def f_1(x):
-    return x[0] + x[1] - 1.5
-
-
-def f_2(x):
-    return -0.25 * x[0] + x[1] - 2.0
-
-
-def f_3(x):
-    return np.sin(4 * x[0]) + x[0]**2 / 3 + 5 * x[0] / 6 - x[1] + 1.0
-
-
-fs = [f_1, f_2, f_3]
-
-
-def line(x1):
-    """x2 on the equality constraint Ax = b."""
-    return (b[0] - A[0, 0] * x1) / A[0, 1]
+from q1b_newton import f_0
+from q1d_feasible_set import line
+from q1f_feasible_set import fs
 
 
 def on_line(f, x1):

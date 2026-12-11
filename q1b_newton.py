@@ -113,32 +113,37 @@ def newton(x_0, f, grad_f, hess_f, eps=1e-6, alpha=0.1, beta=0.5, max_it=50,
     return x, it
 
 
+# Objective of Question 1, with its gradient and Hessian.  The other scripts
+# import these definitions from here.
+def f_0(x):
+    """
+    Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
+    """
+    return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
+
+
+def grad_f_0(x):
+    """
+    Gradient of f_0 (report eq. 2).
+    """
+    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
+    s = a + b
+    return np.array([0.5 * a / s + x[0],
+                     b / s + x[1]])
+
+
+def hess_f_0(x):
+    """
+    Hessian of f_0 (report eq. 3).
+    """
+    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
+    s = a + b
+    c = a * b / s**2  # = e^{x1/2 + x2} / (e^{x1/2} + e^{x2})^2
+    return np.array([[1.0 + 0.25 * c, -0.5 * c],
+                     [-0.5 * c,       1.0 + c]])
+
+
 if __name__ == "__main__":
-    def f_0(x):
-        """
-        Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
-        """
-        return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
-
-    def grad_f_0(x):
-        """
-        Gradient of f_0 (report eq. 2).
-        """
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        return np.array([0.5 * a / s + x[0],
-                         b / s + x[1]])
-
-    def hess_f_0(x):
-        """
-        Hessian of f_0 (report eq. 3).
-        """
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        c = a * b / s**2  # = e^{x1/2 + x2} / (e^{x1/2} + e^{x2})^2
-        return np.array([[1.0 + 0.25 * c, -0.5 * c],
-                         [-0.5 * c,       1.0 + c]])
-
     # Starting point
     x0 = np.array([-1.5, 1])
 

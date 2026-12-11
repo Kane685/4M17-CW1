@@ -7,36 +7,8 @@ Correctness checks quoted in the report for Q1(a) and Q1(c).
 """
 import numpy as np
 
-from newton_eq import newton_eq, get_starting, KKT
-
-# Same f_0, gradient and Hessian as in newton.py / newton_eq.py
-
-def f_0(x):
-    """
-    Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
-    """
-    return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
-
-
-def grad_f_0(x):
-    """
-    Gradient of f_0 (report eq. 2).
-    """
-    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-    s = a + b
-    return np.array([0.5 * a / s + x[0],
-                     b / s + x[1]])
-
-
-def hess_f_0(x):
-    """
-    Hessian of f_0 (report eq. 3).
-    """
-    a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-    s = a + b
-    c = a * b / s**2  # = e^{x1/2 + x2} / (e^{x1/2} + e^{x2})^2
-    return np.array([[1.0 + 0.25 * c, -0.5 * c],
-                     [-0.5 * c,       1.0 + c]])
+from q1b_newton import f_0, grad_f_0, hess_f_0
+from q1c_newton_eq import newton_eq, get_starting, KKT
 
 
 def check_derivatives(n_points=100, h=1e-5, seed=0):

@@ -11,16 +11,10 @@ with
 """
 import numpy as np
 import matplotlib.pyplot as plt
+from q1b_newton import f_0
 
 A = np.array([[1.5, 1.0]])
 b = np.array([0.5])
-
-
-def f_0(x):
-    """
-    Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
-    """
-    return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
 
 
 def f_1(x):
@@ -33,6 +27,35 @@ def f_2(x):
 
 def f_3(x):
     return x[0]**2 / 3 + 5 * x[0] / 6 - x[1] + 1.0
+
+
+# Gradients and Hessians, and the constraint lists used by the barrier method:
+# fs[i], grad_fs[i] and hess_fs[i] all refer to the same constraint.
+def grad_f_1(x):
+    return np.array([1.0, 1.0])
+
+
+def grad_f_2(x):
+    return np.array([-0.25, 1.0])
+
+
+def grad_f_3(x):
+    return np.array([2 * x[0] / 3 + 5 / 6, -1.0])
+
+
+def hess_affine(x):
+    """Hessian of an affine constraint."""
+    return np.zeros((2, 2))
+
+
+def hess_f_3(x):
+    return np.array([[2 / 3, 0.0],
+                     [0.0,   0.0]])
+
+
+fs = [f_1, f_2, f_3]
+grad_fs = [grad_f_1, grad_f_2, grad_f_3]
+hess_fs = [hess_affine, hess_affine, hess_f_3]
 
 
 def line(x1):

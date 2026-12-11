@@ -8,7 +8,7 @@ Variables z = (w, b) in R^3.  All constraints are affine and there is no
 equality constraint, so A has zero rows.
 """
 import numpy as np
-from barrier import barrier, phase1
+from q1e_barrier import barrier, phase1
 
 A = np.zeros((0, 3))                   # no equality constraint
 b_eq = np.zeros(0)
@@ -28,16 +28,26 @@ def hess_f0(z):
 
 
 def make_constraints(X, y):
-    """f_i(z) = 1 - y_i (w^T x_i + b), with gradient -y_i (x_i, 1) and zero Hessian."""
-    fs      = [lambda z, xi=xi, yi=yi: 1.0 - yi * (xi @ z[:2] + z[2]) for xi, yi in zip(X, y)]
+    """
+    Hard-margin constraints f_i(z) = 1 - y_i (w^T x_i + b) <= 0 for z = (w, b),
+    with gradient -y_i (x_i, 1) and zero Hessian.  Works for any dimension of x.
+    """
+    d = X.shape[1]
+    fs      = [lambda z, xi=xi, yi=yi: 1.0 - yi * (xi @ z[:d] + z[d]) for xi, yi in zip(X, y)]
     grad_fs = [lambda z, xi=xi, yi=yi: -yi * np.r_[xi, 1.0] for xi, yi in zip(X, y)]
-    hess_fs = [lambda z: np.zeros((3, 3)) for _ in y]
+    Z = np.zeros((d + 1, d + 1))
+    hess_fs = [lambda z: Z] * len(y)
     return fs, grad_fs, hess_fs
 
 
+def load_training_data(path="part_e_training_data.csv"):
+    """Q2(e) training data: columns x_1, x_2, y with y in {-1, 1}."""
+    data = np.loadtxt(path, delimiter=",", skiprows=1)
+    return data[:, :2], data[:, 2]
+
+
 if __name__ == "__main__":
-    data = np.loadtxt("part_e_training_data.csv", delimiter=",", skiprows=1)
-    X, y = data[:, :2], data[:, 2]
+    X, y = load_training_data()
     m = len(y)
     print(f"{m} training points: {np.sum(y == 1)} with y = +1, {np.sum(y == -1)} with y = -1")
 

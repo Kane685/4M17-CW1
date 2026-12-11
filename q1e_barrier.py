@@ -1,5 +1,5 @@
 import numpy as np
-from newton_eq import newton_eq, get_starting
+from q1c_newton_eq import newton_eq, get_starting
 
 def make_barrier(f0, grad_f0, hess_f0, fs, grad_fs, hess_fs):
     """Return f(x, t), grad(x, t), hess(x, t) of t*f0(x) - sum(log(-f_i(x)))."""
@@ -82,44 +82,12 @@ def phase1(x0, A, b, fs, grad_fs, hess_fs, return_history=False, **kw):
     return z[:n], z[-1]
 
 if __name__ == "__main__":
-    # Objective f_0 from Q1(a), with its gradient and Hessian
-    def f0(x):
-        """f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2."""
-        return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
+    # Objective f_0 of Q1 and the constraints f_1, f_2, f_3 of Q1(d), each
+    # f_i(x) <= 0; fs[i], grad_fs[i] and hess_fs[i] refer to the same constraint
+    from q1b_newton import f_0 as f0, grad_f_0 as grad_f0, hess_f_0 as hess_f0
+    from q1d_feasible_set import fs, grad_fs, hess_fs, A, b
 
-    def grad_f0(x):
-        """Gradient of f_0 (report eq. 2)."""
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        return np.array([0.5 * a / s + x[0],
-                         b / s + x[1]])
-
-    def hess_f0(x):
-        """Hessian of f_0 (report eq. 3)."""
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        c = a * b / s**2  # = e^{x1/2 + x2} / (e^{x1/2} + e^{x2})^2
-        return np.array([[1.0 + 0.25 * c, -0.5 * c],
-                         [-0.5 * c,       1.0 + c]])
-
-    # Inequality constraints of Q1(d), each of the form f_i(x) <= 0.
-    # fs[i], grad_fs[i] and hess_fs[i] all refer to the same constraint.
-    fs = [lambda x: x[0] + x[1] - 1.5,                           # f_1
-          lambda x: -0.25 * x[0] + x[1] - 2.0,                   # f_2
-          lambda x: x[0]**2 / 3 + 5 * x[0] / 6 - x[1] + 1.0]     # f_3
-
-    grad_fs = [lambda x: np.array([1.0, 1.0]),                   # grad f_1
-               lambda x: np.array([-0.25, 1.0]),                 # grad f_2
-               lambda x: np.array([2 * x[0] / 3 + 5 / 6, -1.0])] # grad f_3
-
-    hess_fs = [lambda x: np.zeros((2, 2)),                       # f_1 is affine
-               lambda x: np.zeros((2, 2)),                       # f_2 is affine
-               lambda x: np.array([[2 / 3, 0.0],                 # hess f_3
-                                   [0.0,   0.0]])]
-    
     m = len(fs)
-    A = np.array([[1.5, 1]])
-    b = np.array([0.5])
 
     # ---------------- Phase I: find a strictly feasible point ----------------
     x_init = get_starting(A, b)        # satisfies Ax = b, but not f_3(x) <= 0
@@ -169,7 +137,7 @@ if __name__ == "__main__":
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 10})
 
-    # (a) Central paths of phase I and phase II on the feasible set
+    # Central paths of phase I and phase II on the feasible set
     x1 = np.linspace(-1.3, 0.6, 500)
     x2 = np.linspace(-0.1, 2.1, 500)
     X1, X2 = np.meshgrid(x1, x2)
@@ -197,17 +165,5 @@ if __name__ == "__main__":
     ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8, framealpha=1)
     fig.savefig("images/Q1e_path.png", dpi=300, bbox_inches="tight")
 
-    # (b) Duality gap m/t against cumulative Newton steps
-    fig, ax = plt.subplots(figsize=(4.5, 3.2))
-    for hist, label, style in [(hist1, "phase I", "s-"), (hist2, "phase II", "o-")]:
-        newton_cum = np.cumsum(hist["newton"])
-        ax.step(newton_cum, m / hist["t"], style, where="post", ms=4, label=label)
-    ax.axhline(1e-6, color="0.5", ls=":", lw=1)
-    ax.set_yscale("log")
-    ax.set_xlabel("cumulative Newton steps")
-    ax.set_ylabel(r"duality gap $m/t$")
-    ax.legend()
-    ax.grid(True, which="major", alpha=0.3)
-    fig.savefig("images/Q1e_gap.png", dpi=300, bbox_inches="tight")
     plt.show()
 

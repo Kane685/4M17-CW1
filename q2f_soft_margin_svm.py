@@ -14,7 +14,7 @@ feasible point is available directly (w = 0, b = 0, xi_i = 2), so no phase I
 is needed.
 """
 import numpy as np
-from barrier import barrier
+from q1e_barrier import barrier
 
 
 def train_soft_svm(X, y, c, **kw):
@@ -84,8 +84,8 @@ def report(X, y, c, w, b, xi, lam, hist):
 
 
 if __name__ == "__main__":
-    data = np.loadtxt("part_e_training_data.csv", delimiter=",", skiprows=1)
-    X, y = data[:, :2], data[:, 2]
+    from q2e_hard_margin_svm import load_training_data
+    X, y = load_training_data()
 
     # Data with one outlier: a y = +1 point inside the y = -1 cluster
     x_out = np.array([-1.5, -1.0])
@@ -102,7 +102,7 @@ if __name__ == "__main__":
 
     # Check: for separable data and large c the solution is the hard-margin SVM
     w, b, _ = results["original data", 100.0]
-    print(f"c = 100 on the original data vs hard margin (svm.py): w = {w}, b = {b:.6f}")
+    print(f"c = 100 on the original data vs hard margin (q2e_hard_margin_svm.py): w = {w}, b = {b:.6f}")
 
     # Independent check with SciPy's SLSQP for one case
     from scipy.optimize import minimize

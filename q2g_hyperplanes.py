@@ -1,16 +1,16 @@
 """
-Q2(g): plot the soft-margin hyperplanes found in q2g_sweep.py directly in the
+Q2(g): plot the soft-margin hyperplanes found in q2g_c_sweep.py directly in the
 plane of the two features (in their original units).
 
 One row of panels, one per value of c in C_SHOW, each showing the training
 data, the hyperplane, the margin (shaded) and the misclassified training
 points (circled).  The panel of the c chosen on the validation set is marked.
 
-Reads the cached results in q2g_results.npz (run q2g_sweep.py --rerun first).
+Reads the cached results in q2g_c_sweep_results.npz (run q2g_c_sweep.py --rerun first).
 """
 import numpy as np
 import matplotlib.pyplot as plt
-from q2g_sweep import load_split, choose_c, FEATURES, CACHE
+from q2g_c_sweep import load_split, choose_c, FEATURES, CACHE
 
 C_SHOW = [0.01, 0.1, 1000.0]       # c = 1 is omitted: its hyperplane almost coincides with c = 1000
 

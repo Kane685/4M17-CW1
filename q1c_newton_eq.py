@@ -1,50 +1,5 @@
 import numpy as np
-
-def line_search(x, delta_x, f, grad_f, alpha=0.1, beta=0.5, max_it=25):
-    """
-    Backtracking line search.
-
-    Parameters
-    ----------
-    x : array_like, shape (n,)
-        Current point.
-    delta_x : array_like, shape (n,)
-        Descent direction.
-    f : callable
-        Objective function; f(x) -> scalar.
-    grad_f : callable
-        Gradient; grad_f(x) -> array_like shape (n,).
-    alpha : float,
-        Sufficient decrease parameter (0 < alpha < 0.5).
-    beta : float,
-        Shrinkage factor (0 < beta < 1).
-    max_it : int,
-        Maximum number of backtracking steps.
-
-    Returns
-    -------
-    t : float
-        Step size
-    """
-    t = 1
-
-    # Precompute some constants
-    fx = f(x)
-    grad_fx_delta_x = np.dot(grad_f(x), delta_x)
-
-    # Check delta_x is a descent direction
-    if grad_fx_delta_x >= 0:
-        raise RuntimeError("delta_x isn't a descent direction!")
-
-    # Backtracking loop
-    for it in range(max_it):
-        if f(x + t * delta_x) <= fx + alpha * t * grad_fx_delta_x:
-            break
-        t *= beta
-    else:
-        print("Warning: maximum line search iteration limit reached")
-
-    return t
+from q1b_newton import line_search, f_0, grad_f_0, hess_f_0
 
 
 def newton_eq(x_0, A, b, f, grad_f, hess_f, eps=1e-6, alpha=0.1, beta=0.5, max_it=50,
@@ -150,31 +105,6 @@ def KKT(P, A, q):
 
 
 if __name__ == "__main__":
-    def f_0(x):
-        """
-        Objective function: f_0(x) = log(e^{x1/2} + e^{x2}) + 1/2 ||x||_2^2.
-        """
-        return np.log(np.exp(0.5 * x[0]) + np.exp(x[1])) + 0.5 * (x[0]**2 + x[1]**2)
-
-    def grad_f_0(x):
-        """
-        Gradient of f_0 (report eq. 2).
-        """
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        return np.array([0.5 * a / s + x[0],
-                         b / s + x[1]])
-
-    def hess_f_0(x):
-        """
-        Hessian of f_0 (report eq. 3).
-        """
-        a, b = np.exp(0.5 * x[0]), np.exp(x[1])
-        s = a + b
-        c = a * b / s**2  # = e^{x1/2 + x2} / (e^{x1/2} + e^{x2})^2
-        return np.array([[1.0 + 0.25 * c, -0.5 * c],
-                         [-0.5 * c,       1.0 + c]])
-
     # Starting point
     A = np.array([[1.5, 1]])
     b = np.array([0.5])
