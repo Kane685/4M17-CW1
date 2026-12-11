@@ -1,4 +1,4 @@
 # Python bytecode caches, regenerated automatically
-main.tex
 __pycache__/
 *.pyc
+*.tex
