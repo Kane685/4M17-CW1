@@ -12,13 +12,14 @@ def newton_eq(x_0, A, b, f, grad_f, hess_f, eps=1e-6, alpha=0.1, beta=0.5, max_i
     x_0 : array_like, shape (n,)
         Initial point for the iteration.
     f : callable
-        Objective function; f(x) → float.
+        Objective function; f(x) -> float.
     grad_f : callable
-        Gradient function; grad_f(x) → ndarray of shape (n,).
+        Gradient function; grad_f(x) -> ndarray of shape (n,).
     hess_f : callable
-        Hessian function; hess_f(x) → ndarray of shape (n, n).
+        Hessian function; hess_f(x) -> ndarray of shape (n, n).
     eps : float, optional
-        Stopping tolerance based on the Newton decrement λ(x). The solver stops when λ(x)^2 / 2 ≤ eps.
+        Stopping tolerance based on the Newton decrement lambda(x).
+        The solver stops when lambda(x)^2 / 2 <= eps.
     alpha : float, optional
         Backtracking line search sufficient decrease parameter (0 < alpha < 0.5).
     beta : float, optional
@@ -70,11 +71,11 @@ def newton_eq(x_0, A, b, f, grad_f, hess_f, eps=1e-6, alpha=0.1, beta=0.5, max_i
 
 def get_starting(A, b):
     """
-    Get starting point with the smallest ℓ2 norm when Ax = b
+    Get starting point with the smallest l2 norm when Ax = b
 
     Input is matrix A and vector b
 
-    Return x = Aᵀ(AAᵀ)⁻¹b
+    Return x = A^T (A A^T)^{-1} b
     """
     A = np.atleast_2d(np.asarray(A, dtype=float)) # make sure A is matrix
     b = np.atleast_1d(np.asarray(b, dtype=float)) # make sure b is vector

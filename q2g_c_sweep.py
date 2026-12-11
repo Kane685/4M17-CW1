@@ -61,8 +61,12 @@ def sweep(train, val, test):
         w, b, xi, lam, hist = train_soft_svm(X_tr, y_tr, c)
         dt = time.time() - t0
         acc = lambda X, y: np.mean(np.sign(X @ w + b) == y)
-        vals = [c, 1 / np.linalg.norm(w), np.sum(lam > 1e-5), np.sum(xi > 1e-5),
-                np.sum(y_tr * (X_tr @ w + b) < 0), acc(X_tr, y_tr), acc(X_va, y_va),
+        # Support vectors: points on or inside the margin, y_i (w^T x_i + b) <= 1.
+        # (Counting lambda_i > tol instead overcounts for large c, where the
+        # tolerance eps grows with c and lambda_i of inactive points stays above tol.)
+        margin_val = y_tr * (X_tr @ w + b)
+        vals = [c, 1 / np.linalg.norm(w), np.sum(margin_val <= 1 + 1e-6), np.sum(xi > 1e-5),
+                np.sum(margin_val < 0), acc(X_tr, y_tr), acc(X_va, y_va),
                 acc(X_te, y_te), dt, hist["newton"].sum()]
         for k, v in zip(keys, vals):
             res[k].append(v)

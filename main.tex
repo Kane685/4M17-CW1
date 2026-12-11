@@ -1,0 +1,597 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=colon,skip=4pt]{caption}
+\usepackage{listings}
+\usepackage{pdfpages}   % for the coursework cover sheet
+\definecolor{codebg}{gray}{0.97}
+\definecolor{coderule}{gray}{0.75}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,                                       % no visible-space symbols in strings
+  breaklines=true,                                              % wrap long lines
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},   % mark wrapped lines
+  stringstyle=\color{green!40!black}
+}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*,topsep=2pt}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+% Run-in subsection: "(a)" is followed directly by the text on the same line
+\titleformat{\subsection}[runin]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{0.6em}
+% So that \ref{q1a} prints "(a)" rather than "1.1"
+\renewcommand{\thesubsection}{(\alph{subsection})}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\texttt{#1}}
+% Function name in typewriter font that links to its listing in the appendix
+\newcommand{\coderef}[2]{\hyperref[#1]{\code{#2}}}
+\newcommand{\x}{\bm{x}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[3]{\frac{\partial^2 #1}{\partial #2\,\partial #3}}
+\newcommand{\pdsq}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small 4M17 Coursework Assignment 1}
+\rhead{\small Candidate No.\ \textbf{7947X}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+
+
+\begin{document}
+% TODO: upload the completed 2026/27 coursework cover sheet as coversheet.pdf, then uncomment:
+% \includepdf[pages=-]{coversheet.pdf}
+
+\section{Question 1}
+\label{q1}
+
+\subsection{(1.a)}
+\label{q1a}%
+Consider the convex function $f_0 : \R^2 \to \R$ defined by
+\begin{equation}
+  f_0(\x)
+  = \log\!\left(e^{\frac{1}{2}x_1} + e^{x_2}\right) + \frac{1}{2}\norm{\x}_2^2
+  = \log\!\left(e^{\frac{1}{2}x_1} + e^{x_2}\right) + \frac{1}{2}\left(x_1^2 + x_2^2\right)
+  \label{eq:f0}
+\end{equation}
+The gradient is
+\begin{equation}
+  \nabla f_0(\x) =
+  \begin{bmatrix}
+    \pd{f_0(\x)}{x_1} & \pd{f_0(\x)}{x_2}
+  \end{bmatrix}^{\!\top}
+  =
+  \begin{bmatrix}
+    \dfrac{\tfrac{1}{2}\, e^{\frac{1}{2}x_1}}{e^{\frac{1}{2}x_1} + e^{x_2}} + x_1 \\[3ex]
+    \dfrac{e^{x_2}}{e^{\frac{1}{2}x_1} + e^{x_2}} + x_2
+  \end{bmatrix}
+  \label{eq:grad}
+\end{equation}
+and the Hessian matrix is
+\begin{equation}
+  \nabla^2 f_0(\x) =
+  \begin{bmatrix}
+    \pdsq{f_0(\x)}{x_1}        & \pdd{f_0(\x)}{x_1}{x_2} \\[2ex]
+    \pdd{f_0(\x)}{x_2}{x_1}    & \pdsq{f_0(\x)}{x_2}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    1 + \dfrac{\tfrac{1}{4}\, e^{\frac{1}{2}x_1 + x_2}}{\left(e^{\frac{1}{2}x_1} + e^{x_2}\right)^2}
+    &
+    -\dfrac{\tfrac{1}{2}\, e^{\frac{1}{2}x_1 + x_2}}{\left(e^{\frac{1}{2}x_1} + e^{x_2}\right)^2}
+    \\[4ex]
+    -\dfrac{\tfrac{1}{2}\, e^{\frac{1}{2}x_1 + x_2}}{\left(e^{\frac{1}{2}x_1} + e^{x_2}\right)^2}
+    &
+    1 + \dfrac{e^{\frac{1}{2}x_1 + x_2}}{\left(e^{\frac{1}{2}x_1} + e^{x_2}\right)^2}
+  \end{bmatrix}
+  \label{eq:hess}
+\end{equation}
+Since $\nabla^2 f_0(\x) = I + c(\x)\,\bm{v}\bm{v}^{\top} \succeq I$ with $c(\x) = e^{\frac{1}{2}x_1 + x_2}/\left(e^{\frac{1}{2}x_1} + e^{x_2}\right)^2 > 0$ and $\bm{v} = (\tfrac{1}{2},\ -1)^{\top}$, we can conclude that $f_0$ is strongly convex. Both expressions were verified against central finite differences with step $h = 10^{-5}$ at 100 random points in $[-3, 3]^2$, with maximum error below $2\times10^{-10}$ (\coderef{lst:checks}{check\_derivatives} in Listing~\ref{lst:checks}).
+
+\subsection{(1.b)}
+\label{q1b}%
+Newton's method approximates $f_0$ at $\x$ by its second-order Taylor expansion
+\begin{equation}
+  \hat f_0(\x+\Delta\x) = f_0(\x) + \nabla f_0(\x)^{\top}\Delta\x
+  + \tfrac{1}{2}\,\Delta\x^{\top}\nabla^2 f_0(\x)\,\Delta\x
+  \label{eq:taylor}
+\end{equation}
+and takes the step $\Delta\x_N$ that minimises it. Setting $\nabla_{\Delta\x}\hat f_0 = \bm{0}$ gives
+\begin{equation}
+  \nabla^2 f_0(\x)\,\Delta\x_N = -\nabla f_0(\x)
+  \quad\Longrightarrow\quad
+  \Delta\x_N = -\left(\nabla^2 f_0(\x)\right)^{-1}\nabla f_0(\x)
+  \label{eq:newton-step}
+\end{equation}
+and the iterate is updated as $\x \leftarrow \x + t\,\Delta\x_N$, with step size $t>0$. Since $\nabla^2 f_0(\x)\succ 0$, $\nabla f_0(\x)^{\top}\Delta\x_N = -\nabla f_0(\x)^{\top}\left(\nabla^2 f_0(\x)\right)^{-1}\nabla f_0(\x) < 0$ unless $\x$ is optimal, so $\Delta\x_N$ is a descent direction. Approximating $p^\star = \inf_{\bm{y}} f_0(\bm{y})$ by $\hat f_0(\x+\Delta\x_N)$ gives the suboptimality estimate
+\begin{equation}
+  f_0(\x) - p^\star \approx f_0(\x) - \hat f_0(\x+\Delta\x_N) = \tfrac{1}{2}\lambda(\x)^2,
+  \qquad
+  \lambda(\x) \triangleq \left(\Delta\x_N^{\top}\nabla^2 f_0(\x)\,\Delta\x_N\right)^{1/2}
+  \label{eq:decrement}
+\end{equation}
+where $\lambda(\x)$ is the Newton decrement. The algorithm terminates once $\tfrac{1}{2}\lambda(\x)^2 \le \epsilon$ for a prescribed tolerance $\epsilon>0$.
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.56\textwidth}
+    \centering
+    \small
+    \captionof{table}{Newton iterates from $\x^{(0)} = (-\tfrac{3}{2},\ 1)$.}
+    \label{tab:newton_iterates}
+    \begin{tabular}{@{}c c c c@{}}
+      \toprule
+      $k$ & $\x^{(k)}$ & $f_0(\x^{(k)})$ & $\lambda(\x^{(k)})^2/2$ \\
+      \midrule
+      0 & $(-1.5000,\ \phantom{-}1.0000)$ & 2.7852 & $2.37$ \\
+      1 & $(-0.2138,\ -0.5725)$ & 0.5670 & $1.68\times10^{-2}$ \\
+      2 & $(-0.2858,\ -0.4283)$ & 0.5503 & $2.90\times10^{-7}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.4\textwidth}
+    \centering
+    \includegraphics[height=5.5cm,keepaspectratio]{images/Q1b.png}
+    \captionof{figure}{Newton iterates over level sets of $f_0$.}
+    \label{fig:newton_iterates}
+  \end{minipage}
+\end{figure}
+
+In this question, we use the Newton solver \coderef{lst:newton}{newton} provided on Moodle (Listing~\ref{lst:newton}), with $f_0$, $\nabla f_0$ and $\nabla^2 f_0$ coded as separate functions that all later parts reuse, and with backtracking line search parameters $\alpha = 0.1$ and $\beta = 0.5$. We start with $\x^{(0)} = (-1.5,\ 1)$ and terminate when the Newton decrement satisfies $\tfrac{1}{2}\lambda(\x)^2 \le 10^{-6}$. The computed optimal solution is $\x^\star = (-0.286,\ -0.428)$ with optimal value $p^\star = 0.550$. The solver converges in 2 iterations, as demonstrated in Table~\ref{tab:newton_iterates} and Figure~\ref{fig:newton_iterates}.
+Both steps take $t = 1$ and $\lambda^2/2$ falls quadratically, since the Hessian is close to $I$ and the quadratic model Eq.~\eqref{eq:taylor} is accurate. Figure~\ref{fig:newton_iterates} shows that the first step lands almost at $\x^\star$ and the second is a small correction.
+
+\subsection{(1.c)}
+\label{q1c}%
+For the equality-constrained problem
+\begin{equation}
+  \min_{\x}\ f_0(\x) \quad \text{s.t.} \quad A\x = \bm{b}
+  \quad \text{where} \quad A\in\R^{p\times n},\ \operatorname{rank}(A) = p < n
+  \label{eq:eq-prob}
+\end{equation}
+Let $\x$ be a feasible point ($A\x=\bm{b}$). The Newton step $\Delta\x_N$ now minimises the quadratic model Eq.~\eqref{eq:taylor} subject to $A(\x+\Delta\x)=\bm{b}$ which reduces to $A\Delta\x = \bm{0}$, so that every iterate remains feasible:
+\begin{equation}
+  \min_{\Delta\x}\ \tfrac{1}{2}\Delta\x^{\top}\nabla^2 f_0(\x)\,\Delta\x + \nabla f_0(\x)^{\top}\Delta\x + f_0(\x)
+  \quad \text{s.t.} \quad A\Delta\x = \bm{0}
+  \label{eq:eq-qp}
+\end{equation}
+The KKT conditions of Eq.~\eqref{eq:eq-qp} give $\Delta\x_N$ and the associated dual variable $\bm{\nu}$ as the solution of the linear system
+\begin{equation}
+  \begin{bmatrix}
+    \nabla^2 f_0(\x) & A^{\top} \\
+    A & \bm{0}
+  \end{bmatrix}
+  \begin{bmatrix}
+    \Delta\x_N \\ \bm{\nu}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    -\nabla f_0(\x) \\ \bm{0}
+  \end{bmatrix}
+  \label{eq:kkt}
+\end{equation}
+This is implemented in \coderef{lst:newton_eq}{newton\_eq} (Listing~\ref{lst:newton_eq}), which keeps the structure of the Moodle solver but obtains each step from \coderef{lst:newton_eq}{KKT}: this function assembles the block matrix of Eq.~\eqref{eq:kkt}, solves the system with \code{np.linalg.solve} and returns the first $n$ entries as $\Delta\x_N$. The line search is imported unchanged from the Moodle code. Passing an $A$ with zero rows, \code{np.zeros((0, n))}, reduces Eq.~\eqref{eq:kkt} to $\nabla^2 f_0(\x)\,\Delta\x_N = -\nabla f_0(\x)$, so the same function also performs unconstrained Newton steps, which \ref{q1f} and Question~2 rely on. Multiplying the first block row of Eq.~\eqref{eq:kkt} by $\Delta\x_N^{\top}$ gives $\nabla f_0(\x)^{\top}\Delta\x_N = -\lambda(\x)^2 < 0$, so the line search and stopping criterion Eq.~\eqref{eq:decrement} carry over unchanged. The starting point $\x^{(0)}$ is the minimum-norm solution of $A\x=\bm{b}$, and the optimality conditions of $L(\x,\bm{\mu}) = \tfrac{1}{2}\x^{\top}\x + \bm{\mu}^{\top}(A\x-\bm{b})$ give
+\begin{equation}
+  \x^{(0)} = A^{\top}(AA^{\top})^{-1}\bm{b}
+  \label{eq:x0}
+\end{equation}
+where $AA^{\top}$ is invertible since $\operatorname{rank}(A) = p$. In code, \coderef{lst:newton_eq}{get\_starting} evaluates Eq.~\eqref{eq:x0} by solving $AA^{\top}\bm{y} = \bm{b}$ rather than forming the inverse. In this question, $A = \begin{bmatrix} 1.5 & 1 \end{bmatrix}$ and $\bm{b} = \begin{bmatrix} 0.5 \end{bmatrix}$. By applying Eq.~\eqref{eq:x0}, we start with $\x^{(0)} = (0.231,\ 0.154)$. The computed optimal solution is $\x^\star = (0.353,\ -0.029)$, with optimal value $p^\star = 0.835$ of Eq.~\eqref{eq:eq-prob}. The solver converges in 1 iteration, as demonstrated in Table~\ref{tab:newton_eq_iterates} and Figure~\ref{fig:newton_eq_iterates}.
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.56\textwidth}
+    \centering
+    \small
+    \captionof{table}{Newton iterates for the equality-constrained problem, from $\x^{(0)} = A^\top(AA^\top)^{-1}\bm{b}$.}
+    \label{tab:newton_eq_iterates}
+    \begin{tabular}{@{}c c c c@{}}
+      \toprule
+      $k$ & $\x^{(k)}$ & $f_0(\x^{(k)})$ & $\lambda(\x^{(k)})^2/2$ \\
+      \midrule
+      0 & $(0.2308,\ \phantom{-}0.1538)$ & 0.8664 & $3.17\times10^{-2}$ \\
+      1 & $(0.3530,\ -0.0294)$ & 0.8347 & $1.20\times10^{-8}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.40\textwidth}
+    \centering
+    \includegraphics[height=5.5cm,keepaspectratio]{images/Q1c.png}
+    \captionof{figure}{Newton iterates over level sets of $f_0$ subject to $A\x = \bm{b}$.}
+    \label{fig:newton_eq_iterates}
+  \end{minipage}
+\end{figure}
+
+Both iterates lie on $A\x = \bm{b}$, and $\x^\star$ is where this line is tangent to a level set of $f_0$ (Figure~\ref{fig:newton_eq_iterates}). As a check, $\x^\star$ satisfies $\nabla f_0(\x^\star) + A^{\top}\nu^\star \approx \bm{0}$ with $\nu^\star = -0.419$, the least-squares solution of $A^{\top}\nu = -\nabla f_0(\x^\star)$ (residual $1.8\times10^{-4}$). Substituting $x_2 = 0.5 - 1.5x_1$ into $f_0$ gives a one-dimensional unconstrained problem, and a grid search with spacing $10^{-6}$ over $-2 \le x_1 \le 2$ for $\min_{x_1} f_0(x_1,\ 0.5 - 1.5x_1)$ (\coderef{lst:checks}{check\_equality\_solution} in Listing~\ref{lst:checks}) gives the same minimiser, with an objective value only $1.2\times10^{-8}$ lower than the Newton value.
+
+
+\subsection{(1.d)}
+\label{q1d}%
+Since $f_1$ and $f_2$ are affine, each of $f_1(\x)\le 0$ and $f_2(\x)\le 0$ is a half-plane below a line. Since $f_3$ is convex, $f_3(\x)\le 0$ is the convex region above the parabola $x_2 = \tfrac{1}{3}x_1^2 + \tfrac{5}{6}x_1 + 1$. Their intersection is therefore a bounded convex region (shaded in Figure~\ref{fig:feasible}). The equality constraint restricts $\x$ to the line $x_2 = 0.5 - 1.5x_1$. Substituting it into each $f_i(\x)\le 0$ shows that the feasible set is the line segment from $(-\tfrac{6}{7},\ \tfrac{25}{14})$ to $(-0.221,\ 0.832)$. In code, each constraint is supplied as three functions, $f_i$, $\nabla f_i$ and $\nabla^2 f_i$, collected in parallel lists \coderef{lst:feasible_d}{fs}, \coderef{lst:feasible_d}{grad\_fs} and \coderef{lst:feasible_d}{hess\_fs} (Listing~\ref{lst:feasible_d}), so that the solvers below accept any number of constraints. The end points of the segment are computed analytically by \coderef{lst:feasible_d}{feasible\_segment}.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{images/Q1d.png}
+  \caption{Feasible set of \ref{q1d}: the segment of $A\x=\bm{b}$ (red) inside the region where $f_i(\x)\le 0$, $i=1,2,3$.}
+  \label{fig:feasible}
+\end{figure}
+
+\subsection{(1.e)}
+\label{q1e}%
+Consider the problem
+\begin{equation}
+  \min_{\x}\ f_0(\x) \quad \text{s.t.} \quad f_i(\x)\le 0,\ i=1,\dots,m, \qquad A\x=\bm{b}
+  \label{eq:ineq-prob}
+\end{equation}
+where $f_0,\dots,f_m$ are convex and twice differentiable. The inequality constraints are absorbed into the objective via the logarithmic barrier, which imposes an infinite penalty on infeasible points, giving
+\begin{equation}
+  \min_{\x}\ f_0(\x) + \tfrac{1}{t}\,\phi(\x) \quad \text{s.t.} \quad A\x=\bm{b},
+  \qquad
+  \phi(\x) = -\sum_{i=1}^{m}\log\!\bigl(-f_i(\x)\bigr)
+  \label{eq:barrier}
+\end{equation}
+which is convex and smooth, and can therefore be solved by the equality-constrained Newton method Eq.~\eqref{eq:kkt}. A sequence of such problems is solved with increasing $t$, each warm-started from the previous solution $\x^\star(t)$. Each $\x^\star(t)$ yields a dual feasible point with duality gap $m/t$, so
+\begin{equation}
+  f_0\bigl(\x^\star(t)\bigr) - p^\star \le \frac{m}{t}
+  \label{eq:gap}
+\end{equation}
+and the method terminates once $m/t \le \epsilon$. The barrier method requires a strictly feasible starting point. If none is known, one is found by first solving the phase I problem
+\begin{equation}
+  \min_{\x,\,s}\ s \quad \text{s.t.} \quad f_i(\x)\le s,\ i=1,\dots,m, \qquad A\x=\bm{b}
+  \label{eq:phase1}
+\end{equation}
+which is convex in $(\x,s)$ and has the obvious strictly feasible starting point $(\x_0, s_0)$, where $A\x_0=\bm{b}$ and $s_0 > \max_i f_i(\x_0)$, so it can itself be solved by the barrier method. If the optimal value satisfies $s^\star < 0$, the corresponding $\x$ is strictly feasible for Eq.~\eqref{eq:ineq-prob}.
+
+For the problem in \ref{q1d}, phase I is solved from $\x_0 = A^{\top}(AA^{\top})^{-1}\bm{b}$, the minimum-norm solution of $A\x = \bm{b}$ from \ref{q1c}. This point is infeasible, since $f_3(\x_0) = 1.056 > 0$, so we take $s_0 = \max_i f_i(\x_0) + 1 = 2.056$. The resulting point is then used to start the barrier method on the original problem (phase II). Both phases use $t^{(0)} = 1$, $\mu = 15$ as recommended in lectures, $\epsilon = 10^{-6}$, and the Newton parameters from \ref{q1b}. The method is implemented in three reusable functions (Listing~\ref{lst:barrier}). \coderef{lst:barrier}{make\_barrier} builds the centering objective from the three constraint lists, in the equivalent form $t f_0 + \phi$, which has the same minimiser as Eq.~\eqref{eq:barrier} and avoids dividing by $t$, together with its gradient and Hessian. It returns $+\infty$ whenever some $f_i(\x) \ge 0$, so the Armijo condition fails at any infeasible trial point and the backtracking line search shrinks the step until all $f_i < 0$, so every iterate stays strictly feasible. \coderef{lst:barrier}{barrier} runs the outer loop: each centering step calls \coderef{lst:newton_eq}{newton\_eq} directly, warm-started from the previous centre, and $t$ is multiplied by $\mu$ until $m/t \le \epsilon$. \coderef{lst:barrier}{phase1} forms the phase I problem in $\bm{z} = (\x, s)$, with objective $s$, constraints $f_i(\x) - s$ whose gradients are $\nabla f_i$ extended by $-1$, and equality matrix $[A\ \ \bm{0}]$, and solves it by calling \coderef{lst:barrier}{barrier} from $s_0$. If phase I returns $s^\star \ge 0$, the program stops with an error instead of starting phase II. All results come from our own NumPy-based solvers. SciPy and scikit-learn are used only for independent checks, one-dimensional root finding in \ref{q1g} and loading the data in Question~2\ref{q2g}.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \small
+    \captionof{table}{Barrier method results.}
+    \label{tab:barrier}
+    \begin{tabular}{@{}l c c@{}}
+      \toprule
+                       & Phase I               & Phase II \\
+      \midrule
+      $x_1$            & $-0.5111$             & $-0.2213$ \\
+      $x_2$            & $1.2667$              & $0.8319$ \\
+      Optimal value    & $s^\star = -0.6055$   & $p^\star = 1.5315$ \\
+      Outer iterations & 7                     & 7 \\
+      Newton steps     & 34                    & 29 \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/Q1e_path.png}
+    \captionof{figure}{Central path $\x^\star(t)$ in phase I and phase II.}
+    \label{fig:barrier_path}
+  \end{minipage}
+\end{figure}
+
+Phase I gives $s^\star = -0.6055 < 0$ (Table~\ref{tab:barrier}), confirming that the problem is strictly feasible, as expected from \ref{q1d}. At the optimum $\x^\star$ of phase II, $f_1 = -0.889$, $f_2 = -1.113$ and $f_3 = -8.0\times10^{-8}$. Only $f_3$ is active, so $\x^\star$ is the end of the feasible segment that lies on $f_3(\x) = 0$. Figure~\ref{fig:barrier_path} shows the phase I iterates moving along $A\x = \bm{b}$ from the infeasible $\x_0$ into the feasible set, after which the phase II iterates approach this boundary as $t$ increases. Because of warm-starting, each increase in $t$ costs only 3--9 Newton steps.
+
+Both results agree with the analytic solutions. On the line $A\x = \bm{b}$, $f_0$ is convex with its minimiser at $x_1 = 0.353$ (\ref{q1c}), which lies beyond the right end $x_1 = -0.2213$ of the feasible segment, so this end point is optimal. The computed $\x^\star$ lies within $5.5\times10^{-8}$ of it, and $f_0(\x^\star) - p^\star = 8.8\times10^{-8}$, within the bound $m/t = 2.6\times10^{-7}$ from Eq.~\eqref{eq:gap}. For phase I, $s^\star = \min_{A\x=\bm{b}}\max_i f_i(\x)$. On the line, $f_2$ decreases and $f_3$ increases with $x_1$, while $f_1$ lies below both near their intersection, so the minimum is attained where $f_2 = f_3$. The computed $s^\star$ matches this value to $1.8\times10^{-7}$. Finally, the dual estimates $\lambda_i = -1/\left(t f_i(\x^\star)\right)$, computed from the last centre and the final $t$, are $(9.9\times10^{-8},\ 7.9\times10^{-8},\ 1.102)$. They are positive and vanish for the inactive constraints, consistent with complementary slackness.
+
+\subsection{(1.f)}
+\label{q1f}%
+We now remove the equality constraint and replace $f_3$ by
+\begin{equation}
+  f_3(\x) = \sin(4x_1) + \tfrac{1}{3}x_1^2 + \tfrac{5}{6}x_1 - x_2 + 1,
+  \qquad
+  \nabla^2 f_3(\x) = \begin{bmatrix} \tfrac{2}{3} - 16\sin(4x_1) & 0 \\ 0 & 0 \end{bmatrix}
+\end{equation}
+which is non-convex wherever $\sin(4x_1) > 1/24$. The feasible set (Figure~\ref{fig:barrier_f}) lies below the lines $f_1(\x) = 0$ and $f_2(\x) = 0$ and above the oscillating curve $f_3(\x) = 0$. It is bounded and connected but no longer convex: the curve forms two lobes, with bottoms near $x_1 = -1.93$ and $x_1 = -0.43$, joined above the hump at $x_1 \approx -1.17$. The functions of \ref{q1e} are reused unchanged (Listing~\ref{lst:barrier_f}): only the third entries of the constraint lists are replaced (Listing~\ref{lst:constraints_f}), and $A$ is \code{np.zeros((0, 2))}, so Eq.~\eqref{eq:kkt} reduces to the Newton step $\nabla^2 f\,\Delta\x = -\nabla f$. With this $A$, \coderef{lst:newton_eq}{get\_starting} returns $\x_0 = \bm{0}$, which is infeasible ($f_3(\x_0) = 1$), so phase I is run with $s_0 = 2$.
+
+Phase I gives $s^\star = -1.0904 < 0$, and phase II converges to $\x^\star = (-0.3894,\ -0.2738)$ with $p^\star = 0.5730$ (Table~\ref{tab:barrier_f}). Only $f_3$ is active, so $\x^\star$ lies at the bottom of the right-hand lobe, and $\bm{\lambda} = (4.1\times10^{-8},\ 4.0\times10^{-8},\ 0.206)$ with $\lVert\nabla L\rVert = 1.6\times10^{-6}$ confirms that it is a KKT point. SciPy's SLSQP, used only as a check and started from a $9\times6$ grid of points, finds two local minima: $\x^\star$, and $(-1.7496,\ -0.0933)$ in the left-hand lobe with $f_0 = 1.8184$. The barrier solution is therefore the best minimum found.
+
+The method may fail because $f_3$ is non-convex. First, a KKT point is only a local minimum, and the barrier keeps the iterates in the lobe where they start: starting phase II from $(-1.9,\ 0.5)$ gives the inferior minimum. Second, phase I is also non-convex, so it may stop at a local minimum with $s^\star \ge 0$ and wrongly report a feasible problem as infeasible. Third, where $\sin(4x_1) > 1/24$ the barrier Hessian may fail to be positive definite, so the Newton step need not be a descent direction.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.47\textwidth}
+    \centering
+    \small
+    \captionof{table}{Barrier method results without the equality constraint.}
+    \label{tab:barrier_f}
+    \begin{tabular}{@{}l c c@{}}
+      \toprule
+                       & Phase I               & Phase II \\
+      \midrule
+      $x_1$            & $-0.4120$             & $-0.3894$ \\
+      $x_2$            & $0.8066$              & $-0.2738$ \\
+      Optimal value    & $s^\star = -1.0904$   & $p^\star = 0.5730$ \\
+      Outer iterations & 7                     & 7 \\
+      Newton steps     & 32                    & 31 \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.51\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/Q1f_path.png}
+    \captionof{figure}{Feasible set and central path without the equality constraint.}
+    \label{fig:barrier_f}
+  \end{minipage}
+\end{figure}
+
+\subsection{(1.g)}
+\label{q1g}%
+Adding $A\x = \bm{b}$ from \ref{q1c} restricts the feasible points to the line $x_2 = 0.5 - 1.5x_1$, which passes through only the right-hand lobe of the feasible set from \ref{q1f} (Figure~\ref{fig:feasible_g}(a)). Along the line, $f_2$ requires $x_1 \ge -0.857$, $f_3$ requires $x_1 \le -0.0801$, and $f_1$ is redundant (Figure~\ref{fig:feasible_g}(b)). The feasible set is therefore the segment from $(-0.857,\ 1.786)$ to $(-0.0801,\ 0.620)$. This set is convex, so with convex $f_0$ any local minimum is global.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/Q1g.png}
+  \caption{(a) Feasible set with the equality constraint. (b) Constraints restricted to $A\x = \bm{b}$.}
+  \label{fig:feasible_g}
+\end{figure}
+
+However, $f_3$ is still non-convex along the line, so $-\log(-f_3)$ need not be convex and the guarantee of \ref{q1e} does not apply. Since $f_3$ only imposes $x_1 \le -0.0801$ on the line, a bound that bisection on $f_3(x_1,\ 0.5 - 1.5x_1)$ finds reliably, $f_3(\x) \le 0$ can be replaced by this affine constraint. The feasible set is unchanged, but the problem is now convex, so the barrier method of \ref{q1e} is guaranteed to find the global optimum. Equivalently, eliminating $x_2$ gives a one-dimensional convex problem on $-0.857 \le x_1 \le -0.0801$. The optimum is the right end point $(-0.0801,\ 0.620)$, because the minimiser on the full line ($x_1 = 0.353$, \ref{q1c}) lies to its right.
+
+\subsection{(1.h)}
+\label{q1h}%
+Let $\bm{z} = (\x, s) \in \R^{n+1}$, so that the constraints can be written as $C\bm{z} \preceq h$ with $C = [G\ \ {-\mathbf{1}}] \in \R^{m\times(n+1)}$. Writing $\bm{g}_i^{\top}$ for the $i$th row of $G$, the constraints are $f_i(\bm{z}) = \bm{g}_i^{\top}\x - h_i - s \le 0$, with $\nabla f_i = (\bm{g}_i^{\top},\ -1)^{\top}$, so that $\nabla f_i^{\top}$ is the $i$th row of $C$. The barrier subproblem is
+\begin{equation}
+  \min_{\bm{z}}\ s - \frac{1}{t}\sum_{i=1}^{m}\log\bigl(-f_i(\bm{z})\bigr)
+\end{equation}
+with gradient and Hessian
+\begin{equation}
+  \nabla = \bm{e}_{n+1} + \frac{1}{t}\sum_{i=1}^{m}\frac{\nabla f_i}{-f_i(\bm{z})},
+  \qquad
+  H = \frac{1}{t}\sum_{i=1}^{m}\frac{\nabla f_i\,\nabla f_i^{\top}}{f_i(\bm{z})^2} = \frac{1}{t}C^{\top}D^2C
+\end{equation}
+where $D = \operatorname{diag}\bigl(1/f_i(\bm{z})\bigr)$. With no equality constraints, the Newton step $\Delta\bm{z} = -H^{-1}\nabla$ is well defined if and only if $H$ is nonsingular. For any $\bm{v} \in \R^{n+1}$,
+\begin{equation}
+  \bm{v}^{\top}H\bm{v}
+  = \tfrac{1}{t}\,\bm{v}^{\top}C^{\top}D^{2}C\bm{v}
+  = \tfrac{1}{t}\,(DC\bm{v})^{\top}(DC\bm{v})
+  = \tfrac{1}{t}\,\lVert DC\bm{v}\rVert^{2} \ge 0
+\end{equation}
+so $H$ is positive semi-definite and all its eigenvalues are non-negative. A nonsingular matrix has no zero eigenvalue, so $H$ is nonsingular if and only if all its eigenvalues are positive, which means $H$ is positive definite: $\bm{v}^{\top}H\bm{v} > 0$ for every $\bm{v} \ne \bm{0}$. To ensure this, $DC\bm{v} \ne \bm{0}$ is required for every $\bm{v} \ne \bm{0}$. Since $D$ is diagonal with nonzero entries ($f_i < 0$), $DC\bm{v} \ne \bm{0}$ if and only if $C\bm{v} \ne \bm{0}$. Writing $\bm{v} = (\bm{u}, w)$ with $\bm{u} \in \R^n$ and $w \in \R$, we have $C\bm{v} = G\bm{u} - w\mathbf{1}$, and two cases arise:
+\begin{itemize}
+  \item $w = 0$: $C\bm{v} = G\bm{u}$, so we need $G\bm{u} \ne \bm{0}$ for all $\bm{u} \ne \bm{0}$, which means $\operatorname{rank} G = n$.
+  \item $w \ne 0$: $C\bm{v} \ne \bm{0}$ if and only if $G(\bm{u}/w) \ne \mathbf{1}$. This must hold for all $\bm{u}$, so we need $\mathbf{1} \notin \mathcal{R}(G)$.
+\end{itemize}
+Together, the two conditions state that $C$, or equivalently $[G\ \ \mathbf{1}]$, has full column rank:
+\begin{equation}
+  \operatorname{rank} G = n \ \text{ and } \ \mathbf{1} \notin \mathcal{R}(G)
+  \quad\Longleftrightarrow\quad
+  \operatorname{rank}\begin{bmatrix} G & \mathbf{1} \end{bmatrix} = n + 1
+\end{equation}
+
+\subsection{(1.i)}
+\label{q1i}%
+The main performance bottleneck is computing the Newton step $\Delta\x$, which requires solving the KKT system Eq.~\eqref{eq:kkt} at every Newton step of every centering problem. The solver stores this $(n+p)\times(n+p)$ matrix as a dense array and solves it by LU factorisation, which costs $O\bigl((n+p)^3\bigr)$ operations and quickly becomes prohibitive as $n$ grows. In large problems, however, $A$ and the Hessian are usually sparse. Storing the KKT matrix in a sparse format and solving it with a sparse factorisation (such as a sparse $LDL^{\top}$ decomposition) makes the cost scale with the number of nonzero entries rather than with $(n+p)^3$, allowing much larger problems to be solved. Alternatively, an iterative method such as MINRES (Minimal Residual Method) can solve the system approximately using only matrix--vector products, avoiding the factorisation altogether.
+
+\section{Question 2}
+\label{q2}
+
+\subsection{(2.a)}
+\label{q2a}%
+Let $\mathcal{H} = \{\x : \bm{w}^{\top}\x + b = 0\}$. For any $\bm{y}_1,\bm{y}_2\in\mathcal{H}$, subtracting $\bm{w}^{\top}\bm{y}_1 + b = 0$ and $\bm{w}^{\top}\bm{y}_2 + b = 0$ gives $\bm{w}^{\top}(\bm{y}_1-\bm{y}_2)=0$, so $\bm{w}$ is normal to $\mathcal{H}$ with unit normal $\bm{w}/\norm{\bm{w}}_2$.
+
+Now take any point $\bm{y}\in\mathcal{H}$, so that $\bm{w}^{\top}\bm{y} = -b$. The signed perpendicular distance from $\mathcal{H}$ to $\x$ is the projection of $\x-\bm{y}$ onto the unit normal:
+\begin{equation}
+  d(\x) = \frac{\bm{w}^{\top}(\x-\bm{y})}{\norm{\bm{w}}_2}
+        = \frac{\bm{w}^{\top}\x - \bm{w}^{\top}\bm{y}}{\norm{\bm{w}}_2}
+        = \frac{\bm{w}^{\top}\x + b}{\norm{\bm{w}}_2}
+  \label{eq:dist}
+\end{equation}
+which is independent of the choice of $\bm{y}$. The distance is positive when $\x$ lies on the side of $\mathcal{H}$ into which $\bm{w}$ points, and negative otherwise.
+
+\subsection{(2.b)}
+\label{q2b}%
+Let the training data be $\{(\x_i, y_i)\}_{i=1}^{N}$ with labels $y_i\in\{+1,-1\}$, and suppose the hyperplane $\bm{w}^{\top}\x + b = 0$ separates the two classes which means $y_i(\bm{w}^{\top}\x_i + b) > 0$ for all $i$. The margin, defined as the distance from the hyperplane to the closest data point (support vector), is
+\begin{equation}
+  r = \min_{i}\ \frac{y_i\,(\bm{w}^{\top}\x_i + b)}{\norm{\bm{w}}_2}
+  \label{eq:margin}
+\end{equation}
+
+For any $\alpha>0$, the pair $(\alpha\bm{w}, \alpha b)$ defines the same hyperplane, since $\alpha(\bm{w}^{\top}\x + b) = 0 \iff \bm{w}^{\top}\x + b = 0$. The distances are also unchanged, since $y_i(\alpha\bm{w}^{\top}\x_i + \alpha b)/\norm{\alpha\bm{w}}_2 = y_i(\bm{w}^{\top}\x_i + b)/\norm{\bm{w}}_2$. Hence $(\bm{w}, b)$ is only determined up to a positive scale factor, and we can fix this scale without changing the hyperplane or the margin. Let $c = \min_i y_i(\bm{w}^{\top}\x_i + b) > 0$. Rescaling $(\bm{w}, b) \leftarrow (\bm{w}/c,\, b/c)$ gives
+\begin{equation}
+  \min_{i}\ y_i\,(\bm{w}^{\top}\x_i + b) = 1,
+  \qquad
+  y_i\,(\bm{w}^{\top}\x_i + b) \ge 1 \quad \forall i
+  \label{eq:canonical}
+\end{equation}
+with equality for the closest points. Substituting Eq.~\eqref{eq:canonical} into Eq.~\eqref{eq:margin} yields
+\begin{equation}
+  r = \frac{1}{\norm{\bm{w}}_2}
+  \label{eq:margin-final}
+\end{equation}
+
+\subsection{(2.c)}
+\label{q2c}%
+By definition, the optimization problem is to find the maximum-margin hyperplane:
+\begin{equation}
+  \max_{\bm{w},b}\ \min_{i}\ \frac{y_i(\bm{w}^{\top}\x_i+b)}{\norm{\bm{w}}_2}
+  \label{eq:maxmargin-def}
+\end{equation}
+Since this objective is invariant to scaling $(\bm{w},b)$, we may impose the scaling of \ref{q2b}, $\min_i y_i(\bm{w}^{\top}\x_i+b) = 1$, without loss of generality. Substituting $r = 1/\norm{\bm{w}}_2$, Eq.~\eqref{eq:maxmargin-def} becomes
+\begin{equation}
+  \max_{\bm{w},b}\ \frac{1}{\norm{\bm{w}}_2}
+  \quad \text{s.t.} \quad y_i(\bm{w}^{\top}\x_i+b)\ge 1,\ \ \forall i
+  \label{eq:svm}
+\end{equation}
+Changing $\min_i y_i(\bm{w}^{\top}\x_i+b) = 1$ to $\ge 1$ does not change the solution. If $\min_i y_i(\bm{w}^{\top}\x_i+b) = c > 1$ at the optimum, then $(\bm{w}/c,\, b/c)$ would be feasible with a larger objective, so equality holds at the optimum.
+
+\subsection{(2.d)}
+\label{q2d}%
+Both problems share the same feasible set due to the same constraints. Since $u\mapsto 1/u$ is strictly decreasing for $u>0$, maximising $1/\norm{\bm{w}}_2$ is equivalent to minimising $\norm{\bm{w}}_2$. Since $u\mapsto \tfrac12 u^2$ is strictly increasing for $u\ge 0$, this is in turn equivalent to minimising $\tfrac12\norm{\bm{w}}_2^2$.
+
+$\tfrac12\norm{\bm{w}}_2^2$ is a convex quadratic and the constraints are linear in $(\bm{w},b)$, so the problem is a convex quadratic program and any local optimum is global. In contrast, $1/\norm{\bm{w}}_2$ is not concave, so \ref{q2c} is not a convex problem in this form. Therefore, $\min_{\bm{w},b}\ \tfrac12\norm{\bm{w}}_2^2$ can be solved efficiently by the barrier method of Question~\ref{q1}, which requires a convex, twice-differentiable objective.
+
+\subsection{(2.e)}
+\label{q2e}%
+The hard-margin problem
+\begin{equation}
+  \min_{\bm{w},\,b}\ \tfrac{1}{2}\lVert\bm{w}\rVert^2
+  \quad \text{s.t.} \quad
+  f_i(\bm{w}, b) = 1 - y_i(\bm{w}^{\top}\bm{x}_i + b) \le 0,\quad i = 1,\dots,20
+\end{equation}
+is solved with the barrier method of Question~\ref{q1} in the variable $\bm{z} = (\bm{w}, b) \in \R^3$. All constraints are affine and there is no equality constraint, so $A$ has zero rows as in \ref{q1f}. \coderef{lst:hard_svm}{make\_constraints} (Listing~\ref{lst:hard_svm}) returns the 20 constraints as function lists, with gradients $-y_i(\bm{x}_i, 1)$ and zero Hessians, and the objective has Hessian $\operatorname{diag}(1, 1, 0)$. These are passed unchanged to \coderef{lst:barrier}{phase1} and \coderef{lst:barrier}{barrier} of \ref{q1e}. The start $\bm{z} = \bm{0}$ is infeasible ($f_i = 1$), so phase I is needed. Since the data are separable, scaling up $(\bm{w}, b)$ drives every $f_i$ to $-\infty$, so the phase I problem is unbounded below. We therefore append one extra constraint, $\tfrac{1}{2}\bigl(\lVert\bm{z}\rVert^2 - 10^2\bigr) \le 0$ with gradient $\bm{z}$ and Hessian $I$, to the constraint lists for phase I only. This bounds the phase I problem without affecting the result, because any point with $s < 0$ is strictly feasible for the original constraints. Phase I gives $s^\star = -10.44$, and phase II then converges in 8 outer iterations and 46 Newton steps to
+$\bm{w}^\star = (0.5795,\ 0.4452)$ and $b^\star = -0.2656$, which agrees with SciPy's SLSQP solver to $3.5\times10^{-8}$. The margin for the training data is $\frac{1}{\lVert\bm{w}^\star\rVert} = 1.3685$.
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/Q2e.png}
+  \caption{Training data, maximum-margin hyperplane, margin boundaries and support vectors. The stars are the test points, coloured by their predicted class.}
+  \label{fig:svm}
+\end{figure}
+
+The classifier is $\hat{y} = \operatorname{sign}(\bm{w}^{\star\top}\bm{x} + b^\star)$. For $(-2,\ 0.5)$, $\bm{w}^{\star\top}\bm{x} + b^\star = -1.20$, so it is classified as $y = -1$, and for $(3,\ 0)$, $\bm{w}^{\star\top}\bm{x} + b^\star = +1.47$, so it is classified as $y = +1$. Both lie outside the margin (Figure~\ref{fig:svm}), so these predictions are confident.
+
+From Eq.~\eqref{eq:maxmargin-def}, the solution is determined only by the points closest to the hyperplane, which satisfy $y_i(\bm{w}^{\star\top}\bm{x}_i + b^\star) = 1$ and lie exactly on the margin boundaries. These are the support vectors: $(1.472,\ 0.927)$ and $(2.759,\ -0.749)$ with $y = +1$, and $(-0.370,\ -1.168)$ with $y = -1$ (Figure~\ref{fig:svm}). Every other point satisfies its constraint strictly ($f_i < 0$), and since the problem is convex, removing such an inactive constraint leaves $(\bm{w}^\star, b^\star)$ optimal, so these points have no influence on the hyperplane. The dual variables $\lambda_i = -1/\bigl(t f_i(\bm{z}^\star)\bigr)$, computed from the final centre, further confirm this. The three support vectors have $\lambda_i = 0.199$, $0.068$ and $0.267$, while the other 17 points have $\lambda_i \le 2\times10^{-8}$, consistent with complementary slackness. Setting the gradient of the Lagrangian $\tfrac{1}{2}\lVert\bm{w}\rVert^2 + \sum_i \lambda_i f_i$ with respect to $\bm{w}$ to zero gives $\bm{w}^\star = \sum_i \lambda_i y_i \bm{x}_i$, so the hyperplane is a combination of the support vectors only.
+
+\subsection{(2.f)}
+\label{q2f}%
+The slack $\xi_i$ lets point $i$ violate its margin constraint, which is needed when the data are not linearly separable, so it must be penalised. Otherwise any $(\bm{w}, b)$ would be feasible with large enough $\xi_i$, and the minimiser would be the trivial $\bm{w} = \bm{0}$. At the optimum, $\xi_i = \max\bigl(0,\ 1 - y_i(\bm{w}^{\top}\bm{x}_i + b)\bigr)$. If point $i$ lies on or outside the margin on the correct side, $\xi_i = 0$. If it lies inside the margin but is still correctly classified, $0 < \xi_i \le 1$. If it is misclassified, $\xi_i > 1$. Hence $\lVert\bm{\xi}\rVert_1$ measures the total violation of the margin, while $\tfrac{1}{2}\lVert\bm{w}\rVert^2$ is small when the margin $1/\lVert\bm{w}\rVert$ is large. The two terms compete because widening the margin brings more points inside it and increases $\lVert\bm{\xi}\rVert_1$, while reducing the violations requires a narrower margin and increases $\tfrac{1}{2}\lVert\bm{w}\rVert^2$. The optimal hyperplane is a compromise between the two.
+
+The parameter $c$ sets this trade-off. A large $c$ makes violations expensive and gives a narrow margin that fits the training data closely. For separable data and large enough $c$ it recovers the hard-margin solution of \ref{q2e}. A small $c$ allows more violations in exchange for a wider, more robust margin, but may underfit.
+
+The norm determines how the total violation is shared among the points. For example, $\bm{\xi} = (2, 0)$ and $\bm{\xi} = (1, 1)$ both cost 2 under the $\ell_1$ norm, whereas under the squared $\ell_2$ norm they cost 4 and 2, and under the $\ell_\infty$ norm 2 and 1. With the $\ell_1$ norm, every unit of violation costs the same amount $c$, so all violations are weighted equally. There is then no extra incentive to reduce one large violation, and an outlier is simply left with a large $\xi_i$ rather than tilting the hyperplane towards it, which makes the $\ell_1$ norm robust to outliers. With the $\ell_2$ norm, large violations are penalised disproportionately, so the hyperplane is moved to reduce the violation of the outlier at the expense of other points, and the farther away the outlier lies, the greater its influence. With the $\ell_\infty$ norm, only the largest violation is penalised, so the hyperplane is determined by the single worst point. Moving from $\ell_1$ to $\ell_2$ to $\ell_\infty$ therefore places increasing weight on the largest violations, and since outliers have the largest violations, the hyperplane becomes increasingly sensitive to them.
+
+\subsection{(2.g)}
+\label{q2g}%
+The solver of \ref{q2e} is modified in \coderef{lst:soft_svm}{train\_soft\_svm} (Listing~\ref{lst:soft_svm}) by adding the slack variables to the optimisation variable, $\bm{z} = (\bm{w}, b, \bm{\xi})$, adding $c\sum_i \xi_i$ to the objective (smooth since $\bm{\xi} \succeq \bm{0}$), and replacing the constraints by the $2m$ affine constraints $1 - \xi_i - y_i(\bm{w}^{\top}\bm{x}_i + b) \le 0$ and $-\xi_i \le 0$. Unlike the hard-margin problem, a strictly feasible point is available directly, $\bm{w} = \bm{0}$, $b = 0$, $\xi_i = 2$, so phase I is not needed, and the call to \coderef{lst:barrier}{barrier} itself is unchanged. Since the objective scales with $c$, the tolerance and initial barrier parameter are scaled as $\epsilon = 10^{-6}\max(1, c)$ and $t^{(0)} = 1/\max(1, c)$. With a fixed $\epsilon = 10^{-6}$, large values of $c$ drove $t$ so high that the barrier Hessian became badly conditioned and the final centering step failed to converge.
+
+We use the Wisconsin Diagnostic Breast Cancer data set from scikit-learn, which contains 569 breast tumours, each described by 30 features of its cell nuclei and labelled benign or malignant. With all 30 features the two classes are linearly separable, so the data set is modified in four ways. First, only two features are kept (the mean number of concave points and the mean texture) to make the dataset not perfectly separable. Second, the labels $\{0, 1\}$ are mapped to $y = -1$ (malignant, 212 samples) and $y = +1$ (benign, 357 samples). Third, the samples are split at random into training, validation and test sets of 341, 114 and 114. Fourth, both features are standardised using the training mean and standard deviation, since their raw scales differ by two orders of magnitude. The model is trained for thirteen values of $c$ from $10^{-3}$ to $10^{3}$, and every solution agrees with scikit-learn's \code{SVC} (linear kernel, $C = c$) to within $10^{-4}$ in $\bm{w}$ (Listing~\ref{lst:sweep}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/Q2g_sweep.png}
+  \caption{Effect of $c$. (a) Margin, number of support vectors, margin violations and misclassified training points. (b) Training, validation and test accuracy.}
+  \label{fig:sweep}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Soft-margin SVM on the two breast cancer features for selected values of $c$.}
+  \label{tab:sweep}
+  \begin{tabular}{@{}r c c c c c c c@{}}
+    \toprule
+    $c$ & Margin $1/\lVert\bm{w}\rVert$ & Support vectors & $\xi_i > 0$ & Misclassified (train) & Train & Validation & Test \\
+    \midrule
+    $0.001$ & 5.275 & 252 & 252 & 126 & 0.630 & 0.658 & 0.588 \\
+    $0.01$  & 1.113 & 188 & 186 &  36 & 0.894 & 0.912 & 0.886 \\
+    $0.1$   & 0.603 & 103 & 100 &  30 & 0.912 & 0.956 & 0.930 \\
+    $1$     & 0.414 &  76 &  73 &  28 & 0.918 & 0.947 & 0.939 \\
+    $10$    & 0.393 &  70 &  67 &  28 & 0.918 & 0.947 & 0.930 \\
+    $1000$  & 0.393 &  70 &  67 &  28 & 0.918 & 0.947 & 0.930 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:sweep} shows the trade-off described in \ref{q2f}. For small $c$ violations are cheap, so the margin is wide (5.27 at $c = 10^{-3}$) and 126 of the 341 training points are misclassified: the model underfits. As $c$ increases, the margin shrinks and the numbers of support vectors, margin violations and misclassified points fall. Unlike the separable case of \ref{q2e}, the solution stops changing for $c \ge 10$ and no separating hyperplane exists. The hyperplane settles where the total violation is minimal, with 28 training points (8\%) still misclassified in the overlap region. Since training accuracy always favours large $c$, $c$ is chosen on the validation set instead. Validation accuracy is highest at $c = 0.1$ (95.6\%), and the test set, used neither for training nor for this choice, gives an unbiased accuracy of 93.0\% (8 of 114 misclassified). However, validation accuracy varies by only one sample over $0.03 \le c \le 1000$, so the exact choice within this range matters little.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1\textwidth]{images/Q2g_hyperplanes.png}
+  \caption{Soft-margin hyperplanes (solid line), margins (shaded) and misclassified training points (circled) in the plane of the two features, for three values of $c$. Each title gives the margin and the training, validation and test accuracy. The best classifier, selected by validation accuracy, is (b) with $c = 0.1$.}
+  \label{fig:hyper}
+\end{figure}
+
+With two features, the hyperplanes can be drawn directly (Figure~\ref{fig:hyper}). Both weights are negative, $\bm{w} = (-1.59,\ -0.48)$ for $c = 0.1$ in standardised units, so a larger number of concave points or a coarser texture points towards a malignant tumour, with the concave points being the more informative feature. For $c = 0.01$ the margin is so wide that it contains most of the points near the boundary. Between $c = 0.1$ and $c = 1000$ the hyperplane barely moves and only the margin narrows, consistent with the saturation seen in Figure~\ref{fig:sweep}.
+
+\subsection{(2.h)}
+\label{q2h}%
+The hard-margin problem of \ref{q2d} is a convex quadratic program because the objective $\tfrac{1}{2}\lVert\bm{w}\rVert^2$ is convex and the constraints $f_i(\bm{w}, b) = 1 - y_i(\bm{w}^{\top}\bm{x}_i + b) \le 0$ are affine. If the data are linearly separable, some $(\bm{w}, b)$ satisfies $y_i(\bm{w}^{\top}\bm{x}_i + b) > 0$ for all $i$, and scaling it up gives a point with $y_i(\bm{w}^{\top}\bm{x}_i + b) > 1$ for all $i$, which is strictly feasible. Slater's condition therefore holds, so strong duality holds. If the data are not linearly separable, no $(\bm{w}, b)$ satisfies all the constraints, so the primal problem is infeasible and Slater's condition fails. Strong duality is then not available: there is no primal optimum to recover, and the dual objective is unbounded above.
+
+With multipliers $\bm{\lambda} \succeq \bm{0}$, the Lagrangian is
+\begin{equation}
+  L(\bm{w}, b, \bm{\lambda}) = \tfrac{1}{2}\lVert\bm{w}\rVert^2 + \sum_{i=1}^{m}\lambda_i\bigl(1 - y_i(\bm{w}^{\top}\bm{x}_i + b)\bigr)
+  = \tfrac{1}{2}\lVert\bm{w}\rVert^2 - \bm{w}^{\top}\sum_{i=1}^{m}\lambda_i y_i\bm{x}_i - b\sum_{i=1}^{m}\lambda_i y_i + \sum_{i=1}^{m}\lambda_i 
+\end{equation}
+The dual function is $g(\bm{\lambda}) = \inf_{\bm{w}, b} L$. $L$ is a convex quadratic in $\bm{w}$, minimised where $\nabla_{\bm{w}}L = \bm{0}$, and linear in $b$, so its infimum over $b$ is $-\infty$ unless the coefficient of $b$ vanishes:
+\begin{equation}
+  \bm{w} = \sum_{i=1}^{m}\lambda_i y_i\bm{x}_i, \qquad \sum_{i=1}^{m}\lambda_i y_i = 0 
+  \label{eq:svm-stat}
+\end{equation}
+Substituting back gives $g(\bm{\lambda}) = \sum_i \lambda_i - \tfrac{1}{2}\lVert\sum_i \lambda_i y_i\bm{x}_i\rVert^2$ when $\sum_i\lambda_i y_i = 0$, and $-\infty$ otherwise. The dual problem is therefore
+\begin{equation}
+  \max_{\bm{\lambda}}\ \sum_{i=1}^{m}\lambda_i - \frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\lambda_i\lambda_j y_i y_j\,\bm{x}_i^{\top}\bm{x}_j
+  \quad \text{s.t.} \quad \bm{\lambda} \succeq \bm{0}, \quad \sum_{i=1}^{m}\lambda_i y_i = 0 
+\end{equation}
+a concave quadratic program in $m$ variables. By strong duality and complementary slackness, $\lambda_i > 0$ only for the support vectors, which satisfy $y_i(\bm{w}^{\star\top}\bm{x}_i + b^\star) = 1$. For the data of \ref{q2e}, the dual estimates $\lambda_i = -1/(t f_i)$ from the barrier method give a dual objective of 0.26700, equal to the primal optimum $\tfrac{1}{2}\lVert\bm{w}^\star\rVert^2 = 0.26700$ to within the barrier tolerance, confirming strong duality numerically.
+
+
+
+
+
+
+
+\clearpage
+\appendix
+\section*{Appendix: Source code}
+\addcontentsline{toc}{section}{Appendix: Source code}
+
+The complete source code, including the scripts that print the results and draw the figures, is available at
+\begin{center}
+  \url{https://github.com/Kane685/4M17-CW1.git}  % TODO: anonymous repository link (no name or username) 
+\end{center}
+The repository also contains a \code{README.md} describing how to run each script. All scripts use Python~3 with NumPy and SciPy, and scikit-learn is used for the data set and the reference solver in Question~2\ref{q2g}. Each file name starts with the part of the question it belongs to.
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,         % all code in black typewriter font
+  keywordstyle=\ttfamily\small,       % no colour or bold for keywords
+  commentstyle=\itshape,              % comments (and docstrings) in italics
+  stringstyle=,                       % strings in plain black
+  showstringspaces=false,
+  breaklines=true,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  frame=none,                         % no frame line
+  backgroundcolor=\color{gray!10},    % light grey box
+  xleftmargin=0pt, framexleftmargin=0pt,
+  aboveskip=6pt, belowskip=6pt,
+  columns=fullflexible, keepspaces=true
+}
+
+\medskip\noindent{\large\bfseries Question 1}\par\smallskip
+
+\lstinputlisting[caption={\code{q1b\_newton.py}: Newton's method with backtracking line search (Q1\ref{q1b}). The solver is based on the one provided on Moodle. This file also defines the objective $f_0$ with its gradient and Hessian, which the other scripts import.}, label={lst:newton}]{code/q1b_newton.py}
+
+\lstinputlisting[caption={\code{q1c\_newton\_eq.py}: equality-constrained Newton's method, the KKT system and the minimum-norm starting point (Q1\ref{q1c}).}, label={lst:newton_eq}]{code/q1c_newton_eq.py}
+
+\lstinputlisting[caption={\code{q1ac\_checks.py}: finite-difference check of the gradient and Hessian (Q1\ref{q1a}), and the KKT residual and grid-search checks of the equality-constrained solution (Q1\ref{q1c}).}, label={lst:checks}]{code/q1ac_checks.py}
+
+\lstinputlisting[caption={\code{q1d\_feasible\_set.py}: constraints of Q1\ref{q1d} with their gradients and Hessians, and the analytic feasible segment on $A\x = \bm{b}$.}, label={lst:feasible_d}]{code/q1d_feasible_set.py}
+
+\lstinputlisting[caption={\code{q1e\_barrier.py}: logarithmic barrier, barrier method and phase I (Q1\ref{q1e}), with the checks against the analytic solution and the dual variables.}, label={lst:barrier}]{code/q1e_barrier.py}
+
+\lstinputlisting[caption={\code{q1f\_constraints.py}: the non-convex constraint $f_3$ of Q1\ref{q1f} with its gradient and Hessian.}, label={lst:constraints_f}]{code/q1f_constraints.py}
+
+\lstinputlisting[caption={\code{q1f\_barrier.py}: barrier method without the equality constraint (Q1\ref{q1f}), with the SLSQP comparison, the KKT check, the range of the Newton iterates and the run started in the left-hand lobe.}, label={lst:barrier_f}]{code/q1f_barrier.py}
+
+\lstinputlisting[caption={\code{q1g\_feasible\_set.py}: feasible segment on $A\x = \bm{b}$ found by bisection, and the optimum on the segment (Q1\ref{q1g}).}, label={lst:feasible_g}]{code/q1g_feasible_set.py}
+
+\medskip\noindent{\large\bfseries Question 2}\par\smallskip
+
+\lstinputlisting[caption={\code{q2e\_hard\_margin\_svm.py}: hard-margin SVM trained with the barrier method, including phase I with the bound $\lVert\bm{z}\rVert \le 10$, the classification of the test points, the support vectors and dual variables, and the SLSQP check (Q2\ref{q2e},~\ref{q2h}).}, label={lst:hard_svm}]{code/q2e_hard_margin_svm.py}
+
+\lstinputlisting[caption={\code{q2f\_soft\_margin\_svm.py}: soft-margin SVM trained with the barrier method (Q2\ref{q2f}), used in Q2\ref{q2g}.}, label={lst:soft_svm}]{code/q2f_soft_margin_svm.py}
+
+\lstinputlisting[caption={\code{q2g\_c\_sweep.py}: data preparation, the phase I separability check, the sweep over $c$, the choice of $c$ on the validation set, and the comparison with scikit-learn (Q2\ref{q2g}).}, label={lst:sweep}]{code/q2g_c_sweep.py}
+
+\lstinputlisting[caption={\code{q2g\_hyperplanes.py}: draws Figure~\ref{fig:hyper} from the results of \code{q2g\_c\_sweep.py} (Q2\ref{q2g}).}, label={lst:hyperplanes}]{code/q2g_hyperplanes.py}
+
+
+
+
+\end{document}

@@ -58,13 +58,14 @@ def newton(x_0, f, grad_f, hess_f, eps=1e-6, alpha=0.1, beta=0.5, max_it=50,
     x_0 : array_like, shape (n,)
         Initial point for the iteration.
     f : callable
-        Objective function; f(x) → float.
+        Objective function; f(x) -> float.
     grad_f : callable
-        Gradient function; grad_f(x) → ndarray of shape (n,).
+        Gradient function; grad_f(x) -> ndarray of shape (n,).
     hess_f : callable
-        Hessian function; hess_f(x) → ndarray of shape (n, n).
+        Hessian function; hess_f(x) -> ndarray of shape (n, n).
     eps : float, optional
-        Stopping tolerance based on the Newton decrement λ(x). The solver stops when λ(x)^2 / 2 ≤ eps.
+        Stopping tolerance based on the Newton decrement lambda(x).
+        The solver stops when lambda(x)^2 / 2 <= eps.
     alpha : float, optional
         Backtracking line search sufficient decrease parameter (0 < alpha < 0.5).
     beta : float, optional
