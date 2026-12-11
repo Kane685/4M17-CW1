@@ -53,6 +53,7 @@ All scripts finish within seconds, except `q2g_sweep.py --rerun` (about 5 minute
 | Q1(f) | `feasible_f.py`, `barrier_f.py` | `Q1f.png`, `Q1f_path.png` |
 | Q1(g) | `feasible_g.py` | `Q1g.png` |
 | Q1(h), (i) | none (theory) | none |
+| Q2(a)–(d) | none (theory) | none |
 | Q2(e) | `svm.py` | `Q2e.png` |
 | Q2(f) | `soft_svm.py` | `Q2f.png` |
 | Q2(g) | `soft_svm.py`, `q2g_sweep.py`, `q2g_plot.py` | `Q2g_sweep.png`, `Q2g_hyperplanes.png` |
